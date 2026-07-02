@@ -145,7 +145,11 @@ def main():
     np.random.seed(0)
     print(f"device={device}  torch={torch.__version__}  threads={torch.get_num_threads()}")
 
-    cp = load_replay(args.checkpoint)
+    # Round-robin checkpoints across envs: training over diverse start rooms
+    # (incl. hazard rooms) so the goto policy learns to negotiate spikes/poison,
+    # not just the benign spawn. --checkpoint takes a comma-separated list.
+    cps = [load_replay(p.strip()) for p in args.checkpoint.split(",")]
+    print(f"{len(cps)} checkpoint(s): {args.checkpoint}")
     # AsyncVectorEnv (subprocess per env) is REQUIRED for >1 env: the game runs as
     # a stackful coroutine, and running several coroutines in ONE process
     # miscompiles under the release optimizer when a coroutine is dropped on reset
@@ -153,14 +157,12 @@ def main():
     # hazard documented in src/frame.rs). One coroutine per process is the
     # proven-good path AND gives true parallelism (no GIL). SyncVectorEnv is kept
     # only for single-env debugging.
+    fns = [make_env(cps[i % len(cps)], args.max_steps, args.reward_mode)
+           for i in range(args.num_envs)]
     if args.vec == "sync":
-        envs = gym.vector.SyncVectorEnv(
-            [make_env(cp, args.max_steps, args.reward_mode) for _ in range(args.num_envs)]
-        )
+        envs = gym.vector.SyncVectorEnv(fns)
     else:
-        envs = gym.vector.AsyncVectorEnv(
-            [make_env(cp, args.max_steps, args.reward_mode) for _ in range(args.num_envs)]
-        )
+        envs = gym.vector.AsyncVectorEnv(fns)
     envs = gym.wrappers.vector.RecordEpisodeStatistics(envs)
     n_actions = int(envs.single_action_space.n)
 

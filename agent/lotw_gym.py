@@ -155,6 +155,7 @@ class LotwEnv(gym.Env):
                 self._gdist = self._goal_dist(self._prev)
                 if ok and self._gdist >= 48:
                     break
+            self._hp = self._env.ram()[0x58]     # HP watch for the hazard penalty
             return self._obs(), {"state": self._prev,
                                  "goal_delta": self.goal_delta(self._prev)}
         return self._obs(), {"state": self._prev}
@@ -207,11 +208,19 @@ class LotwEnv(gym.Env):
             d = self._goal_dist(state)
             reward = (self._gdist - d) / 16.0       # progress, in tiles
             self._gdist = d
+            # Hazard awareness: penalize HP lost this step (spikes/poison/contact).
+            # Spikes are visible in the frame; this gives the policy a reason to
+            # route around them instead of straight through. Damage can be large
+            # (poison = 5), so this competes with the progress term as intended.
+            hp = self._env.ram()[0x58]
+            dmg = max(0, self._hp - hp)
+            self._hp = hp
+            reward -= 0.6 * dmg
             if d < 16:
                 reward = 10.0
                 done = True                          # goal reached: episode ends
             if left_gameplay or surfaced:
-                reward = -2.0
+                reward = -8.0                         # dying is a hard failure
             left_gameplay = left_gameplay or surfaced
         elif self.reward_mode == "explore_lab":
             # Labyrinth-only exploration. The plain "explore" policy discovered a
