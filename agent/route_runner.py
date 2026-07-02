@@ -60,32 +60,51 @@ def _stabilize(c, ex, expected) -> bool:
     return room(c) == expected
 
 
-def nav_cross(c, hint, expected, target_key=None) -> bool:
-    """Cross using the intra-room BFS navigator (room_nav): compute a reachable
-    path to the edge over the ROM collision model, walk to the exit column, push
-    through. This is the reliable primary method — it knows which opening is
-    actually reachable from the player's spot (e.g. (1,5) exits DOWN via col 62,
-    not the walled-off col 1). target_key pins a SPECIFIC exit column (from a
-    plan_route leg) so multi-room routes don't drift into trapped pockets."""
+def nav_cross(c, hint, expected, target_key=None, ex=None) -> bool:
+    """Cross using the intra-room BFS navigator (room_nav): find which opening is
+    actually reachable from the player's spot over the ROM collision model, get
+    there, push through. Reliable primary method (e.g. (1,5) exits DOWN via col
+    62, not the walled-off col 1). target_key pins a SPECIFIC opening (from a
+    plan_route leg). For up/down the opening is a COLUMN (walk_to_px + descend/
+    climb); for left/right it's a ROW/height (drive the executor to the edge cell
+    at that height, then push)."""
     import room_nav
     cur = room(c)
     grid = room_nav.load(*cur)
     s = c.state()
-    if target_key is not None and hint in ("up", "down"):
-        exit_col = target_key
-    else:
-        path = room_nav.reach_exit(grid, s["player_x_tile"], s["player_y"] // 16, hint)
-        if not path:
-            return False
-        in_room = [w for w in path if 0 <= w[1] < 12]
-        exit_col = (in_room[-1][0] if in_room else path[-1][0])
     push = {"left": LEFT, "right": RIGHT, "up": UP, "down": DOWN}[hint]
-    for nud in (0, 4, -4, 8, -8, 12, -12):
-        m = c.mark()
-        if not c.walk_to_px(exit_col * 16 + 8 + nud, tol=2, max_frames=600):
+    if hint in ("up", "down"):
+        if target_key is not None:
+            exit_col = target_key
+        else:
+            path = room_nav.reach_exit(grid, s["player_x_tile"], s["player_y"] // 16, hint)
+            if not path:
+                return False
+            in_room = [w for w in path if 0 <= w[1] < 12]
+            exit_col = (in_room[-1][0] if in_room else path[-1][0])
+        for nud in (0, 4, -4, 8, -8, 12, -12):
+            m = c.mark()
+            if not c.walk_to_px(exit_col * 16 + 8 + nud, tol=2, max_frames=600):
+                c.rewind(m)
+                continue
+            if c.macro(push, lambda c_: room(c_) != cur, 220) and room(c) == expected:
+                return True
             c.rewind(m)
-            continue
-        if c.macro(push, lambda c_: room(c_) != cur, 220) and room(c) == expected:
+        return False
+    # horizontal: exits are keyed by ROW; drive the executor to the edge cell at
+    # that height (a within-room goto it's good at), then push off the edge.
+    rows = room_nav.exit_columns(grid, s["player_x_tile"], s["player_y"] // 16, hint)
+    if not rows:
+        return False
+    edge_x = 8 if hint == "left" else 1016
+    order = [target_key] if target_key in rows else sorted(rows, key=lambda rr: rows[rr])
+    for row in order:
+        m = c.mark()
+        if ex is not None:
+            ex.run(c, edge_x, row * 16 + 8, room=cur, tol=36, max_steps=320, guard=guard)
+        else:
+            c.walk_to_px(edge_x, tol=2, max_frames=500)
+        if c.macro(push, lambda c_: room(c_) != cur, 160) and room(c) == expected:
             return True
         c.rewind(m)
     return False
@@ -96,7 +115,7 @@ def cross(c, ex, hint, expected, i=0) -> bool:
     the SPECIFIC `expected` room (else rewind + retry — never accept a wrong-way
     fall)."""
     cur = room(c)
-    if nav_cross(c, hint, expected):        # reliable intra-room BFS first
+    if nav_cross(c, hint, expected, ex=ex):  # reliable intra-room BFS first
         return True
     push = {"left": LEFT, "right": RIGHT, "up": UP, "down": DOWN}[hint]
     # For up/down, aim at the room's actual EDGE-OPENING columns (not the player's
