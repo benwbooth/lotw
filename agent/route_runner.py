@@ -124,7 +124,7 @@ def run_plan(c: Composer, ex: GotoExecutor, plan, scratch="/tmp/ben/scratch/rout
 if __name__ == "__main__":
     from lotw_gym import load_replay
     c = Composer(prefix=load_replay(sys.argv[1]))
-    ex = GotoExecutor()
+    ex = GotoExecutor(checkpoint="agent/runs/ppo_goto_hz.pt")
     plan = eval(open(sys.argv[2]).read())  # trusted local plan file
     print("plan:", len(plan), "ops; start:", room(c), c.state()["player_x_tile"])
     ok = run_plan(c, ex, plan)

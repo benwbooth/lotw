@@ -1,0 +1,492 @@
+# P0 route: Pochi fell (1,2)->(1,5) via the column-1 shaft, mobile at hp 89.
+# Deepest master-log head. Reached by the hazard-aware executor (a single
+# hop down the shaft chained three room transitions).
+frame 300
+frame 12 start
+frame 108
+frame 16 up
+frame 52 right
+frame 3 A
+frame 240
+frame 17 down
+frame 90
+frame 543 left
+frame 33 down
+frame 60
+frame 140 down
+frame 80 right
+frame 20
+frame 4 right
+frame 4 down
+frame 4 B right
+frame 4 left
+frame 4 A left
+frame 4 B
+frame 4 right
+frame 4 B
+frame 4 left
+frame 4 A
+frame 4 B right
+frame 4 A left
+frame 4 left
+frame 4 A right
+frame 4
+frame 4 down
+frame 4 B
+frame 4 A
+frame 4
+frame 4 A right
+frame 4 B
+frame 4
+frame 4 left
+frame 4 B right
+frame 4 A right
+frame 4 down
+frame 4 A
+frame 8 right
+frame 4 left
+frame 4 B right
+frame 4
+frame 4 B right
+frame 4 A right
+frame 4
+frame 4 up
+frame 4 A right
+frame 4 left
+frame 4 B
+frame 8 left
+frame 4 A left
+frame 4
+frame 4 right
+frame 4 A left
+frame 4 B right
+frame 4 A right
+frame 4 down
+frame 4 A right
+frame 4 right
+frame 4 B right
+frame 4
+frame 8 down
+frame 4 left
+frame 4 A right
+frame 4
+frame 4 up
+frame 4 right
+frame 4 left
+frame 4 up
+frame 4 B right
+frame 80
+frame 16 right
+frame 4 A right
+frame 32 right
+frame 4 A right
+frame 8 right
+frame 8 A right
+frame 4 right
+frame 4 A right
+frame 4 right
+frame 4 A right
+frame 8 right
+frame 32 A right
+frame 4
+frame 8 A right
+frame 4 right
+frame 4 A right
+frame 8 right
+frame 4 A right
+frame 4
+frame 16 A right
+frame 8 right
+frame 4 A right
+frame 8 right
+frame 16 A right
+frame 4 right
+frame 8 A right
+frame 4 right
+frame 4
+frame 4 A left
+frame 32 A right
+frame 4
+frame 44 A right
+frame 4 right
+frame 20 A right
+frame 4 right
+frame 12 A right
+frame 8 right
+frame 64 A right
+frame 4 right
+frame 4 A right
+frame 4
+frame 28 A right
+frame 8 right
+frame 8 A right
+frame 4 right
+frame 4
+frame 20 A right
+frame 4 A left
+frame 12 A right
+frame 4 A left
+frame 44 A right
+frame 4
+frame 8 A right
+frame 4 right
+frame 24 A right
+frame 4 right
+frame 12 A right
+frame 4 right
+frame 24 A right
+frame 4 right
+frame 24 A right
+frame 4 right
+frame 48 A right
+frame 4 right
+frame 16 A right
+frame 8 right
+frame 8 A right
+frame 4 right
+frame 8 A right
+frame 4 right
+frame 16 A right
+frame 4 right
+frame 20 A right
+frame 4 B right
+frame 12 A right
+frame 4 left
+frame 12 right
+frame 20 A right
+frame 4
+frame 4 B right
+frame 8 A right
+frame 4 B right
+frame 8 right
+frame 4 A right
+frame 4 right
+frame 4 A right
+frame 4 right
+frame 4 A right
+frame 8 B right
+frame 4 left
+frame 4 B right
+frame 4 A right
+frame 16 right
+frame 4 A right
+frame 4 right
+frame 8 A right
+frame 4 right
+frame 8 A right
+frame 4 right
+frame 4 left
+frame 12 right
+frame 4 A right
+frame 4
+frame 12 right
+frame 8 B right
+frame 20 A right
+frame 4 left
+frame 4 A right
+frame 4 A left
+frame 4 A right
+frame 4
+frame 20 A right
+frame 4
+frame 4 A right
+frame 4 A left
+frame 4 left
+frame 4 A left
+frame 4 A right
+frame 4 left
+frame 4 right
+frame 8 A right
+frame 4 right
+frame 4 left
+frame 4 A right
+frame 4
+frame 12 A right
+frame 4 A left
+frame 12 A right
+frame 12 A left
+frame 16 A right
+frame 4 left
+frame 4 A left
+frame 4
+frame 4 A right
+frame 4 A left
+frame 4 A right
+frame 4
+frame 4 A right
+frame 4
+frame 4 A right
+frame 4 A left
+frame 8 A right
+frame 4 A left
+frame 4 A right
+frame 4
+frame 4 A left
+frame 4
+frame 4 left
+frame 20 A right
+frame 4
+frame 4 A left
+frame 4 left
+frame 4
+frame 8 A right
+frame 4 A left
+frame 8 A right
+frame 4 left
+frame 8
+frame 8 A right
+frame 4 left
+frame 4 A right
+frame 4
+frame 4 A right
+frame 4 A left
+frame 4 A right
+frame 4 A left
+frame 4
+frame 16 A right
+frame 4
+frame 4 A left
+frame 4 A right
+frame 4
+frame 4 A left
+frame 4
+frame 4 A left
+frame 12 A right
+frame 4 A left
+frame 4
+frame 4 A right
+frame 8
+frame 4 A right
+frame 4
+frame 4 A right
+frame 4
+frame 4 A left
+frame 4
+frame 12 A right
+frame 4 A left
+frame 8 A right
+frame 4 A left
+frame 4
+frame 8 A right
+frame 8
+frame 4 A right
+frame 4
+frame 4 A left
+frame 4
+frame 4 A right
+frame 4
+frame 16 A right
+frame 4
+frame 4 A left
+frame 4 A right
+frame 4 right
+frame 8 A right
+frame 16 right
+frame 4 A right
+frame 4
+frame 4 right
+frame 4 left
+frame 20 A right
+frame 4
+frame 4 A right
+frame 4
+frame 4 right
+frame 4 left
+frame 4 right
+frame 20 A right
+frame 4
+frame 4 A right
+frame 4 right
+frame 8 A right
+frame 12 right
+frame 4 A right
+frame 8 right
+frame 4 A right
+frame 8 right
+frame 8 A right
+frame 8 right
+frame 8 A right
+frame 4 left
+frame 12 A right
+frame 4 right
+frame 4 A right
+frame 4
+frame 4 B right
+frame 4 A right
+frame 4 right
+frame 4 A right
+frame 4 left
+frame 4 A right
+frame 4 right
+frame 4 B right
+frame 12 A right
+frame 4 right
+frame 8 A right
+frame 4 right
+frame 4 A right
+frame 4
+frame 4 right
+frame 4
+frame 12 right
+frame 8
+frame 4 left
+frame 8 right
+frame 4
+frame 4 A right
+frame 4
+frame 4 right
+frame 20
+frame 8 A right
+frame 4 right
+frame 4 A right
+frame 4 right
+frame 52 A right
+frame 4
+frame 12 A right
+frame 4
+frame 4 right
+frame 8 A right
+frame 4
+frame 48 A right
+frame 4 A left
+frame 68 A right
+frame 4
+frame 76 A right
+frame 8 right
+frame 8 A right
+frame 4 right
+frame 4
+frame 4 A right
+frame 4 right
+frame 28 A right
+frame 4 right
+frame 8 A right
+frame 4 right
+frame 4 A right
+frame 4 right
+frame 4 B right
+frame 4 A right
+frame 20 right
+frame 4 B right
+frame 4 right
+frame 4 A right
+frame 8 B right
+frame 8 right
+frame 12 A right
+frame 4
+frame 12 A right
+frame 8 right
+frame 4 B right
+frame 4 right
+frame 16 A right
+frame 4 right
+frame 4 A right
+frame 4 B right
+frame 8 right
+frame 4 A right
+frame 4 right
+frame 8 A right
+frame 4 right
+frame 4 left
+frame 4
+frame 8 right
+frame 4
+frame 8 A left
+frame 4 A right
+frame 4 right
+frame 4 A left
+frame 4 A right
+frame 4
+frame 4 A right
+frame 4
+frame 12 A right
+frame 4 right
+frame 4 A left
+frame 12
+frame 4 A right
+frame 4
+frame 16 A right
+frame 4
+frame 8 A right
+frame 4
+frame 4 right
+frame 4
+frame 8 A right
+frame 8
+frame 4 A right
+frame 4
+frame 4 A right
+frame 4
+frame 8 A right
+frame 8 A left
+frame 8 A right
+frame 4
+frame 20 A right
+frame 12
+frame 4 A left
+frame 4
+frame 12 A right
+frame 4
+frame 12 A right
+frame 4 A left
+frame 4
+frame 4 A left
+frame 4 right
+frame 4
+frame 4 A right
+frame 4 A left
+frame 4
+frame 4 right
+frame 8 A right
+frame 4
+frame 4 A right
+frame 8
+frame 4 A right
+frame 12 A left
+frame 4
+frame 4 A left
+frame 4 A right
+frame 8
+frame 4 A right
+frame 4
+frame 8 A left
+frame 4
+frame 4 A left
+frame 12
+frame 4 A left
+frame 4 A right
+frame 4 A left
+frame 4 A right
+frame 12 A left
+frame 4
+frame 8 A right
+frame 4
+frame 4 left
+frame 4 A right
+frame 12
+frame 4 A right
+frame 20 A left
+frame 4 A right
+frame 8
+frame 4 left
+frame 16
+frame 8 A left
+frame 20
+frame 8 A left
+frame 4 right
+frame 12
+frame 4 A right
+frame 20
+frame 4 A left
+frame 4
+frame 4 A right
+frame 4 A left
+frame 4 left
+frame 4
+frame 4 A right
+frame 8 A left
+frame 4 left
+frame 8 A right
+frame 4
+frame 4 A left
+frame 4
