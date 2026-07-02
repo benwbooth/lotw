@@ -74,19 +74,22 @@ def _follow_path(c, ex, cur, waypoints) -> bool:
     return abs(s["player_x_tile"] - waypoints[-1][0]) <= 3
 
 
-def nav_cross(c, hint, expected, target_key=None, ex=None) -> bool:
+def nav_cross(c, hint, expected, target_key=None, ex=None, search=0) -> bool:
     """Cross using the intra-room BFS navigator (room_nav): find which opening is
     actually reachable from the player's spot over the ROM collision model, get
     there, push through. Reliable primary method (e.g. (1,5) exits DOWN via col
     62, not the walled-off col 1). target_key pins a SPECIFIC opening (from a
     plan_route leg). For up/down the opening is a COLUMN (walk_to_px + descend/
     climb); for left/right it's a ROW/height (drive the executor to the edge cell
-    at that height, then push)."""
+    at that height, then push). `search`>0 adds a bounded search finisher: the
+    navigator PROVED the exit is reachable, so after the fast methods position
+    the player, search nails the precise crossing (e.g. ladder mounts)."""
     import room_nav
     cur = room(c)
     grid = room_nav.load(*cur)
     s = c.state()
     push = {"left": LEFT, "right": RIGHT, "up": UP, "down": DOWN}[hint]
+    seed = 700 + hash((cur, hint)) % 1000
     if hint in ("up", "down"):
         path = room_nav.reach_exit(grid, s["player_x_tile"], s["player_y"] // 16, hint)
         if not path:
@@ -105,6 +108,17 @@ def nav_cross(c, hint, expected, target_key=None, ex=None) -> bool:
         if ex is not None and _follow_path(c, ex, cur, in_room) and \
                 c.macro(push, lambda c_: room(c_) != cur, 220) and room(c) == expected:
             return True
+        # Search finisher from the advanced position (path-follow leaves us close).
+        if search:
+            m = c.mark()
+            if ex is not None:
+                _follow_path(c, ex, cur, in_room)     # advance (no rewind)
+            if room(c) == expected:
+                return True
+            if c.sample(lambda c_: room(c_) == expected, DIR_ACTS[hint],
+                        rng_seed=seed, tries=search, horizon=320, guard=guard):
+                return True
+            c.rewind(m)
         return False
     # horizontal: exits are keyed by ROW; drive the executor to the edge cell at
     # that height (a within-room goto it's good at), then push off the edge.
