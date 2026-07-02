@@ -60,11 +60,40 @@ def _stabilize(c, ex, expected) -> bool:
     return room(c) == expected
 
 
+def nav_cross(c, hint, expected) -> bool:
+    """Cross using the intra-room BFS navigator (room_nav): compute a reachable
+    path to the edge over the ROM collision model, walk to the exit column, push
+    through. This is the reliable primary method — it knows which opening is
+    actually reachable from the player's spot (e.g. (1,5) exits DOWN via col 62,
+    not the walled-off col 1)."""
+    import room_nav
+    cur = room(c)
+    grid = room_nav.load(*cur)
+    s = c.state()
+    path = room_nav.reach_exit(grid, s["player_x_tile"], s["player_y"] // 16, hint)
+    if not path:
+        return False
+    in_room = [w for w in path if 0 <= w[1] < 12]
+    exit_col = (in_room[-1][0] if in_room else path[-1][0])
+    push = {"left": LEFT, "right": RIGHT, "up": UP, "down": DOWN}[hint]
+    for nud in (0, 4, -4, 8, -8, 12, -12):
+        m = c.mark()
+        if not c.walk_to_px(exit_col * 16 + 8 + nud, tol=2, max_frames=600):
+            c.rewind(m)
+            continue
+        if c.macro(push, lambda c_: room(c_) != cur, 220) and room(c) == expected:
+            return True
+        c.rewind(m)
+    return False
+
+
 def cross(c, ex, hint, expected, i=0) -> bool:
     """Cross the current room's edge in `hint` direction, requiring arrival in
     the SPECIFIC `expected` room (else rewind + retry — never accept a wrong-way
     fall)."""
     cur = room(c)
+    if nav_cross(c, hint, expected):        # reliable intra-room BFS first
+        return True
     push = {"left": LEFT, "right": RIGHT, "up": UP, "down": DOWN}[hint]
     # For up/down, aim at the room's actual EDGE-OPENING columns (not the player's
     # current column — the exit may be at the far side of the room).
