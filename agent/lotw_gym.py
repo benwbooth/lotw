@@ -33,14 +33,26 @@ ACTIONS: list[int] = [
     lotw_env.UP,                    # 7  up (ladders / doors / portraits)
     lotw_env.DOWN,                  # 8  down (ladders)
     lotw_env.RIGHT | lotw_env.B,    # 9  walk right + attack
+    lotw_env.A | lotw_env.UP,               # 10 float up (Pochi levitation)
+    lotw_env.A | lotw_env.UP | lotw_env.LEFT,   # 11 float up-left
+    lotw_env.A | lotw_env.UP | lotw_env.RIGHT,  # 12 float up-right
 ]
 
 
 def load_replay(path: str) -> bytes:
-    """Expand a `frame <count> <buttons...>` replay fixture into one byte/frame."""
+    """Expand a `frame <count> <buttons...>` replay fixture into one byte/frame.
+    Falls back to reading the file as a raw one-byte-per-frame input log (some
+    fixtures are saved as raw bytes rather than the text format)."""
     bit = {"A": 1, "B": 2, "select": 4, "start": 8, "up": 16, "down": 32, "left": 64, "right": 128}
+    raw = open(path, "rb").read()
+    try:
+        text = raw.decode("ascii")
+    except UnicodeDecodeError:
+        return raw                       # raw byte-per-frame input log
+    if "frame " not in text:
+        return raw
     out = bytearray()
-    for line in open(path):
+    for line in text.splitlines():
         toks = line.split("#", 1)[0].split()
         if len(toks) < 2 or toks[0] != "frame":
             continue
@@ -140,7 +152,9 @@ class LotwEnv(gym.Env):
             # so goals land below/beside and the policy never learns to climb.
             # Half the scouts are UP-biased (index 7=UP, 5=A/jump) so goals land
             # ABOVE — forcing the policy to learn ladder ascents.
-            climb_pool = [7, 7, 7, 5, 1, 2, 8]
+            # A|UP float (10) + diagonals (11,12) = Pochi's ascent; plain UP (7)
+            # = ladders. Mix both so up-goals are generated for any character.
+            climb_pool = [10, 10, 7, 12, 11, 5, 1, 2, 8]
             walk_pool = list(range(1, len(ACTIONS)))
             for _attempt in range(6):
                 pool = climb_pool if self.np_random.random() < 0.5 else walk_pool

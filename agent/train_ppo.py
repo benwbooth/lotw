@@ -169,8 +169,22 @@ def main():
     agent = Agent(n_actions, in_ch=envs.single_observation_space.shape[0]).to(device)
     if args.init_from:
         ck = torch.load(args.init_from, map_location=device, weights_only=False)
-        agent.load_state_dict(ck["model"])
-        print(f"warm-started from {args.init_from} (step {ck.get('global_step','?')})")
+        old = ck["model"]
+        new_sd = agent.state_dict()
+        loaded, partial = 0, 0
+        for k, v in old.items():
+            if k not in new_sd:
+                continue
+            if new_sd[k].shape == v.shape:
+                new_sd[k] = v; loaded += 1
+            elif v.dim() >= 1 and v.shape[1:] == new_sd[k].shape[1:]:
+                # action-head grew (e.g. actor 10 -> 13): copy the shared rows,
+                # keep the new actions' fresh init.
+                n = min(v.shape[0], new_sd[k].shape[0])
+                new_sd[k][:n] = v[:n]; partial += 1
+        agent.load_state_dict(new_sd)
+        print(f"warm-started from {args.init_from}: {loaded} tensors copied, "
+              f"{partial} partially (action-head grew) (step {ck.get('global_step','?')})")
     opt = torch.optim.Adam(agent.parameters(), lr=args.lr, eps=1e-5)
 
     batch = args.num_envs * args.num_steps
