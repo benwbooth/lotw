@@ -60,21 +60,25 @@ def _stabilize(c, ex, expected) -> bool:
     return room(c) == expected
 
 
-def nav_cross(c, hint, expected) -> bool:
+def nav_cross(c, hint, expected, target_key=None) -> bool:
     """Cross using the intra-room BFS navigator (room_nav): compute a reachable
     path to the edge over the ROM collision model, walk to the exit column, push
     through. This is the reliable primary method — it knows which opening is
     actually reachable from the player's spot (e.g. (1,5) exits DOWN via col 62,
-    not the walled-off col 1)."""
+    not the walled-off col 1). target_key pins a SPECIFIC exit column (from a
+    plan_route leg) so multi-room routes don't drift into trapped pockets."""
     import room_nav
     cur = room(c)
     grid = room_nav.load(*cur)
     s = c.state()
-    path = room_nav.reach_exit(grid, s["player_x_tile"], s["player_y"] // 16, hint)
-    if not path:
-        return False
-    in_room = [w for w in path if 0 <= w[1] < 12]
-    exit_col = (in_room[-1][0] if in_room else path[-1][0])
+    if target_key is not None and hint in ("up", "down"):
+        exit_col = target_key
+    else:
+        path = room_nav.reach_exit(grid, s["player_x_tile"], s["player_y"] // 16, hint)
+        if not path:
+            return False
+        in_room = [w for w in path if 0 <= w[1] < 12]
+        exit_col = (in_room[-1][0] if in_room else path[-1][0])
     push = {"left": LEFT, "right": RIGHT, "up": UP, "down": DOWN}[hint]
     for nud in (0, 4, -4, 8, -8, 12, -12):
         m = c.mark()
