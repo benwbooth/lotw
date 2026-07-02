@@ -18,6 +18,7 @@ import collections
 import csv
 
 W, H = 64, 12
+_CONSERVATIVE = [False]   # plan_route flips this so its legs are executable
 
 
 def load(x, y):
@@ -63,6 +64,22 @@ def neighbors(grid, c, r):
         nc = c + dc
         if not solid(grid, nc, r):
             yield nc, _settle(grid, nc, r), mv
+    # jump: onto a ledge (A button). CONSERVATIVE mode (for plan_route, so legs
+    # are actually executable) allows only well-supported 1-tile hops; the wider
+    # model is for reachability queries where over-approximation is acceptable.
+    drs = (1,) if _CONSERVATIVE[0] else (1, 2)
+    dcs = (0, -1, 1) if _CONSERVATIVE[0] else (0, -1, 1, -2, 2)
+    for dr in drs:
+        if solid(grid, c, r - dr):
+            break                       # ceiling: can't jump higher
+        for dc in dcs:
+            nc, nr = c + dc, r - dr
+            if not solid(grid, nc, nr) and not solid(grid, c + (dc // 2 if dc else 0), r - dr):
+                land = _settle(grid, nc, nr)
+                if _CONSERVATIVE[0] and not (solid(grid, nc, land + 1) or ladder(grid, nc, land)):
+                    continue            # conservative: land only on a real ledge
+                if land != r or nc != c:            # actually moved/gained height
+                    yield nc, land, "jump"
 
 
 def reach_exit(grid, sc, sr, hint):
@@ -142,8 +159,61 @@ def reachable_cells(grid, sc, sr):
     return seen
 
 
+def plan_route(start_room, start_cell, goal_room):
+    """BFS over (room, entry_cell) states — edges are exits actually REACHABLE
+    from the entry cell (via exit_columns), landing at the mapped entry cell in
+    the next room. Never routes into a trapped pocket. Returns legs
+    [(room, hint, exit_key), ...] ending in goal_room, or None."""
+    from room_graph import GRAPH
+    _CONSERVATIVE[0] = True        # only executable (well-supported) hops in plans
+    try:
+        start = (start_room, start_cell)
+        q = collections.deque([start])
+        prev = {start: None}
+        while q:
+            rm, cell = q.popleft()
+            if rm == goal_room:
+                legs = []
+                cur = (rm, cell)
+                while prev[cur] is not None:
+                    pcur, hint, key = prev[cur]
+                    legs.append((pcur[0], hint, key))
+                    cur = pcur
+                return legs[::-1]
+            grid = load(*rm)
+            for hint, nxt in GRAPH.get(rm, {}).items():
+                for key in exit_columns(grid, cell[0], cell[1], hint):
+                    if hint == "down":
+                        ncell = (key, 0)
+                    elif hint == "up":
+                        ncell = (key, H - 1)
+                    elif hint == "left":
+                        ncell = (W - 1, key)
+                    else:
+                        ncell = (0, key)
+                    st = (nxt, ncell)
+                    if st not in prev:
+                        prev[st] = ((rm, cell), hint, key)
+                        q.append(st)
+        return None
+    finally:
+        _CONSERVATIVE[0] = False
+
+
 if __name__ == "__main__":
     import sys
+    if sys.argv[1] == "plan":
+        sr = tuple(int(v) for v in sys.argv[2].split(","))
+        sc = tuple(int(v) for v in sys.argv[3].split(","))
+        gr = tuple(int(v) for v in sys.argv[4].split(","))
+        legs = plan_route(sr, sc, gr)
+        print(f"plan {sr}@{sc} -> {gr}:")
+        if legs is None:
+            print("  NO REACHABLE ROUTE")
+        else:
+            for rm, h, k in legs:
+                print(f"  {rm} --{h} (col/row {k})-->")
+        sys.exit(0)
     x, y, sc, sr = (int(v) for v in sys.argv[1:5])
     grid = load(x, y)
     for hint in ("down", "up", "left", "right"):
