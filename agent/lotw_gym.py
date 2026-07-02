@@ -136,12 +136,19 @@ class LotwEnv(gym.Env):
             # rollout (movement-biased, actions held in bursts so it actually
             # travels), record where it ends, deterministically reset back.
             # Resample until the goal is a real journey (>= 48 px away).
+            # ACTIONS index pools for the scout. Random rollouts fall (gravity),
+            # so goals land below/beside and the policy never learns to climb.
+            # Half the scouts are UP-biased (index 7=UP, 5=A/jump) so goals land
+            # ABOVE — forcing the policy to learn ladder ascents.
+            climb_pool = [7, 7, 7, 5, 1, 2, 8]
+            walk_pool = list(range(1, len(ACTIONS)))
             for _attempt in range(6):
+                pool = climb_pool if self.np_random.random() < 0.5 else walk_pool
                 n = int(self.np_random.integers(40, 200))
                 a = 0
                 for i in range(n):
                     if i % 6 == 0:  # hold each choice ~6 steps: coherent travel
-                        a = ACTIONS[int(self.np_random.integers(1, len(ACTIONS)))]
+                        a = ACTIONS[int(self.np_random.choice(pool))]
                     for _ in range(self.frame_skip):
                         self._env.advance(a)
                     st = self._env.state()
