@@ -26,6 +26,7 @@ from composer import (  # noqa: E402
     A, B, DOWN, LEFT, NOP, RIGHT, UP, Composer, objects,
 )
 from goto_executor import GotoExecutor  # noqa: E402
+from room_graph import GRAPH, path as room_path  # noqa: E402
 
 torch.set_num_threads(6)
 
@@ -52,6 +53,26 @@ def px(c):
     return s["player_x_tile"] * 16 + s["player_x_fine"]
 
 
+def cross(c, ex, hint, expected, i=0) -> bool:
+    """Cross the current room's edge in `hint` direction, requiring arrival in
+    the SPECIFIC `expected` room (else rewind + retry — never accept a wrong-way
+    fall)."""
+    cur = room(c)
+    push = {"left": LEFT, "right": RIGHT, "up": UP, "down": DOWN}[hint]
+    for _ in range(6):
+        m = c.mark()
+        s = c.state()
+        ex_x = {"left": 4, "right": 1016}.get(hint, s["player_x_tile"] * 16 + s["player_x_fine"])
+        ex_y = {"up": 8, "down": 180}.get(hint, 96)
+        ex.run(c, ex_x, ex_y, room=cur, tol=40, max_steps=300, guard=guard)
+        c.macro(push, lambda c_: room(c_) != cur, 80)
+        if room(c) == expected:
+            return True
+        c.rewind(m)
+    return c.sample(lambda c_: room(c_) == expected,
+                    DIR_ACTS[hint], rng_seed=300 + i, tries=150, horizon=300, guard=guard)
+
+
 def run_plan(c: Composer, ex: GotoExecutor, plan, scratch="/tmp/ben/scratch/route_progress.bytes",
              log=print) -> bool:
     for i, op in enumerate(plan):
@@ -75,19 +96,24 @@ def run_plan(c: Composer, ex: GotoExecutor, plan, scratch="/tmp/ben/scratch/rout
                     rng_seed=200 + i, tries=120, horizon=250, guard=guard)
         elif kind == "room":
             _, target, hint = op
-            for _ in range(3):
-                m = c.mark()
-                # aim the executor at the near edge/center of the target room
-                cx = 512 if hint in ("down", "up") else (32 if hint == "left" else 992)
-                cy = 16 if hint == "down" else (176 if hint == "up" else 96)
-                ex.run(c, cx, cy, room=target, tol=400, max_steps=400, guard=guard)
-                if room(c) == target:
-                    ok = True
-                    break
-                c.rewind(m)
-            if not ok:
-                ok = c.sample(lambda c_: room(c_) == target, DIR_ACTS[hint],
-                              rng_seed=300 + i, tries=150, horizon=300, guard=guard)
+            ok = cross(c, ex, hint, target, i)
+        elif kind == "goto_room":
+            # pathfind the ROM connectivity graph from here and execute each leg
+            _, dst = op
+            p = room_path(room(c), dst)
+            if p is None:
+                log(f"    no graph path {room(c)}->{dst}")
+                ok = False
+            else:
+                log(f"    graph path: {[(r,d) for r,d in p]}")
+                ok = True
+                for src, d in p:
+                    nxt = GRAPH[src][d]
+                    if not cross(c, ex, d, nxt, i):
+                        log(f"    stuck crossing {src}--{d}-->{nxt} (at {room(c)})")
+                        ok = False
+                        break
+                    log(f"    crossed to {room(c)} (wanted {nxt})")
         elif kind == "descend":
             _, col = op
             start_room = room(c)
