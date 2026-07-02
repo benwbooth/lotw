@@ -1,0 +1,24 @@
+# UCBVG P0/P1 route in OUR room coordinates (mapx,mapy), extracted by
+# agent/video_route.py from the 11:50-16:30 clip (video-time is clip-relative).
+# Confidence = per-tile-color correlation vs the ROM room renders (>=0.7 solid).
+# This is Pochi's opening item run. Column 1 rows 2-7 + column 2 rows 5-6 are
+# Pochi's tan-maze section; the descent to it and back runs column 1.
+#
+# time   room    conf   notes
+0:00   (1,5)   0.90   clip opens mid-section (Pochi's maze)
+0:03   (2,6)   0.73
+0:06   (2,5)   0.89
+0:12   (1,6)   0.75   tan maze
+0:48   (1,7)   0.93   deepest point this pass
+1:18   (1,6)   0.86
+1:57   (2,6)   0.72
+2:03   (2,5)   0.88
+2:09   (1,5)   0.90   heading back UP the column
+2:15   (1,4)   0.92
+2:21   (1,3)   0.84
+2:27   (1,2)   0.95   <-- the room the composer stalled in; video passes clean
+2:48   (0,2)   0.89
+3:12   (0,0)   0.87   back toward the entry / house column
+3:36   (1,5)   0.83   second descent pass
+4:03   (1,4)   0.93
+4:12   (1,3)   0.91
