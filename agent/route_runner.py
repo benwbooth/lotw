@@ -53,6 +53,13 @@ def px(c):
     return s["player_x_tile"] * 16 + s["player_x_fine"]
 
 
+def _stabilize(c, ex, expected) -> bool:
+    """After a transition, move to the room interior so the player doesn't fall
+    back across the boundary it just entered. True if still in `expected` after."""
+    ex.run(c, 512, 96, room=expected, tol=220, max_steps=90, guard=guard)
+    return room(c) == expected
+
+
 def cross(c, ex, hint, expected, i=0) -> bool:
     """Cross the current room's edge in `hint` direction, requiring arrival in
     the SPECIFIC `expected` room (else rewind + retry — never accept a wrong-way
@@ -66,7 +73,7 @@ def cross(c, ex, hint, expected, i=0) -> bool:
         ex_y = {"up": 8, "down": 180}.get(hint, 96)
         ex.run(c, ex_x, ex_y, room=cur, tol=40, max_steps=300, guard=guard)
         c.macro(push, lambda c_: room(c_) != cur, 80)
-        if room(c) == expected:
+        if room(c) == expected and _stabilize(c, ex, expected):
             return True
         c.rewind(m)
     # Ladder climb for up/down: the executor rarely nails a precise ladder ride,
@@ -82,11 +89,13 @@ def cross(c, ex, hint, expected, i=0) -> bool:
                 m = c.mark()
                 if not c.walk_to_px(col * 16 + 8 + nud, tol=2, max_frames=400):
                     c.rewind(m); continue
-                if c.macro(push, lambda c_: room(c_) != cur, 300) and room(c) == expected:
+                if c.macro(push, lambda c_: room(c_) != cur, 300) and room(c) == expected and _stabilize(c, ex, expected):
                     return True
                 c.rewind(m)
-    return c.sample(lambda c_: room(c_) == expected,
-                    DIR_ACTS[hint], rng_seed=300 + i, tries=150, horizon=300, guard=guard)
+    if c.sample(lambda c_: room(c_) == expected,
+                DIR_ACTS[hint], rng_seed=300 + i, tries=150, horizon=300, guard=guard):
+        return _stabilize(c, ex, expected)
+    return False
 
 
 def run_plan(c: Composer, ex: GotoExecutor, plan, scratch="/tmp/ben/scratch/route_progress.bytes",
