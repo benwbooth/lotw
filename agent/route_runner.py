@@ -1,0 +1,131 @@
+"""Route runner: executes a declarative leg plan against the composer.
+
+The plan is a list of ops; each op is retried (executor first, search
+fallback), and progress is dumped after every op so a run can always resume.
+
+  ("hop",    x_px, y_px)          goto within the current room (learned executor)
+  ("room",   (rx, ry), hint)      reach an adjacent room; hint = "down"/"left"/
+                                  "right"/"up" biases the fallback search
+  ("descend", col_px)             mount-and-ride a down-ladder at a column
+  ("nop",    frames)              settle
+  ("save",   name, note)          write fixtures/reference/<name>.replay
+
+Usage:  python agent/route_runner.py <start.replay> <plan.py-literal-file>
+        (or import run_plan from other scripts)
+"""
+
+from __future__ import annotations
+
+import sys
+
+sys.path.insert(0, "agent")
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+
+from composer import (  # noqa: E402
+    A, B, DOWN, LEFT, NOP, RIGHT, UP, Composer, objects,
+)
+from goto_executor import GotoExecutor  # noqa: E402
+
+torch.set_num_threads(6)
+
+DIR_ACTS = {
+    "down":  [DOWN, DOWN | LEFT, DOWN | RIGHT, LEFT, RIGHT, A, UP, NOP],
+    "up":    [UP, UP | LEFT, UP | RIGHT, A, LEFT, RIGHT, NOP],
+    "left":  [LEFT, A | LEFT, UP, DOWN, A, NOP],
+    "right": [RIGHT, A | RIGHT, UP, DOWN, A, NOP],
+}
+
+
+def guard(c):
+    r = c.ram()
+    return r[0x40] > 4 or r[0x48] == 16
+
+
+def room(c):
+    r = c.ram()
+    return (r[0x47], r[0x48])
+
+
+def px(c):
+    s = c.state()
+    return s["player_x_tile"] * 16 + s["player_x_fine"]
+
+
+def run_plan(c: Composer, ex: GotoExecutor, plan, scratch="/tmp/ben/scratch/route_progress.bytes",
+             log=print) -> bool:
+    for i, op in enumerate(plan):
+        kind = op[0]
+        ok = False
+        if kind == "hop":
+            _, gx, gy = op
+            for _ in range(3):
+                m = c.mark()
+                ex.run(c, gx, gy, room=room(c), tol=32, max_steps=300, guard=guard)
+                d = ex.dist(c, ((gx, gy), room(c)))
+                if d <= 48:
+                    ok = True
+                    break
+                c.rewind(m)
+            if not ok:  # search fallback toward the target
+                tgt_room = room(c)
+                ok = c.sample(
+                    lambda c_: ex.dist(c_, ((gx, gy), tgt_room)) <= 48,
+                    [RIGHT, LEFT, UP, DOWN, A, A | RIGHT, A | LEFT, B, NOP],
+                    rng_seed=200 + i, tries=120, horizon=250, guard=guard)
+        elif kind == "room":
+            _, target, hint = op
+            for _ in range(3):
+                m = c.mark()
+                # aim the executor at the near edge/center of the target room
+                cx = 512 if hint in ("down", "up") else (32 if hint == "left" else 992)
+                cy = 16 if hint == "down" else (176 if hint == "up" else 96)
+                ex.run(c, cx, cy, room=target, tol=400, max_steps=400, guard=guard)
+                if room(c) == target:
+                    ok = True
+                    break
+                c.rewind(m)
+            if not ok:
+                ok = c.sample(lambda c_: room(c_) == target, DIR_ACTS[hint],
+                              rng_seed=300 + i, tries=150, horizon=300, guard=guard)
+        elif kind == "descend":
+            _, col = op
+            start_room = room(c)
+            for nudge in range(-6, 8, 2):
+                m = c.mark()
+                if not c.walk_to_px(col + nudge, tol=1, max_frames=400):
+                    c.rewind(m)
+                    continue
+                y0 = c.state()["player_y"]
+                if c.macro(DOWN, lambda c_: c_.state()["player_y"] > y0 + 8
+                           or room(c_) != start_room, 60):
+                    c.macro(DOWN, lambda c_: room(c_) != start_room, 400)
+                    ok = room(c) != start_room
+                    if ok:
+                        break
+                c.rewind(m)
+        elif kind == "nop":
+            c.do(NOP, op[1])
+            ok = True
+        elif kind == "save":
+            _, name, note = op
+            n = c.save(f"fixtures/reference/{name}.replay", note)
+            log(f"  SAVE {name}.replay ({n}f)")
+            ok = True
+        s = c.state()
+        log(f"op{i} {op[:2]}: {'ok' if ok else 'FAIL'} room={room(c)} "
+            f"xy=({s['player_x_tile']},{s['player_y']}) hp={c.ram()[0x58]} log={len(c.log)}f")
+        open(scratch, "wb").write(bytes(c.log))
+        if not ok:
+            return False
+    return True
+
+
+if __name__ == "__main__":
+    from lotw_gym import load_replay
+    c = Composer(prefix=load_replay(sys.argv[1]))
+    ex = GotoExecutor()
+    plan = eval(open(sys.argv[2]).read())  # trusted local plan file
+    print("plan:", len(plan), "ops; start:", room(c), c.state()["player_x_tile"])
+    ok = run_plan(c, ex, plan)
+    print("PLAN", "COMPLETE" if ok else "STOPPED")
