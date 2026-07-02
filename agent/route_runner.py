@@ -60,6 +60,20 @@ def _stabilize(c, ex, expected) -> bool:
     return room(c) == expected
 
 
+def _follow_path(c, ex, cur, waypoints) -> bool:
+    """Drive the executor along the nav-BFS waypoints (subsampled) so the player
+    traverses the room's interior (climbing/jumping) to reach the exit cell.
+    Returns True if the player ends near the final waypoint's column."""
+    if not waypoints:
+        return False
+    for wc, wr, _mv in waypoints[::3] + [waypoints[-1]]:
+        if room(c) != cur:
+            return True                         # already crossed en route
+        ex.run(c, wc * 16 + 8, wr * 16 + 8, room=cur, tol=28, max_steps=140, guard=guard)
+    s = c.state()
+    return abs(s["player_x_tile"] - waypoints[-1][0]) <= 3
+
+
 def nav_cross(c, hint, expected, target_key=None, ex=None) -> bool:
     """Cross using the intra-room BFS navigator (room_nav): find which opening is
     actually reachable from the player's spot over the ROM collision model, get
@@ -74,22 +88,23 @@ def nav_cross(c, hint, expected, target_key=None, ex=None) -> bool:
     s = c.state()
     push = {"left": LEFT, "right": RIGHT, "up": UP, "down": DOWN}[hint]
     if hint in ("up", "down"):
-        if target_key is not None:
-            exit_col = target_key
-        else:
-            path = room_nav.reach_exit(grid, s["player_x_tile"], s["player_y"] // 16, hint)
-            if not path:
-                return False
-            in_room = [w for w in path if 0 <= w[1] < 12]
-            exit_col = (in_room[-1][0] if in_room else path[-1][0])
+        path = room_nav.reach_exit(grid, s["player_x_tile"], s["player_y"] // 16, hint)
+        if not path:
+            return False
+        in_room = [w for w in path if 0 <= w[1] < 12]
+        exit_col = target_key if target_key is not None else (in_room[-1][0] if in_room else path[-1][0])
+        # Simple case: straight walk to the exit column works (open floor).
         for nud in (0, 4, -4, 8, -8, 12, -12):
             m = c.mark()
-            if not c.walk_to_px(exit_col * 16 + 8 + nud, tol=2, max_frames=600):
-                c.rewind(m)
-                continue
-            if c.macro(push, lambda c_: room(c_) != cur, 220) and room(c) == expected:
+            if c.walk_to_px(exit_col * 16 + 8 + nud, tol=2, max_frames=600) \
+                    and c.macro(push, lambda c_: room(c_) != cur, 220) and room(c) == expected:
                 return True
             c.rewind(m)
+        # Complex room: FOLLOW the nav path (climb/jump/walk through the interior)
+        # by driving the executor waypoint-to-waypoint, then push off the edge.
+        if ex is not None and _follow_path(c, ex, cur, in_room) and \
+                c.macro(push, lambda c_: room(c_) != cur, 220) and room(c) == expected:
+            return True
         return False
     # horizontal: exits are keyed by ROW; drive the executor to the edge cell at
     # that height (a within-room goto it's good at), then push off the edge.
