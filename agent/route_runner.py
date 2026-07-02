@@ -66,13 +66,28 @@ def cross(c, ex, hint, expected, i=0) -> bool:
     fall)."""
     cur = room(c)
     push = {"left": LEFT, "right": RIGHT, "up": UP, "down": DOWN}[hint]
-    for _ in range(6):
+    # For up/down, aim at the room's actual EDGE-OPENING columns (not the player's
+    # current column — the exit may be at the far side of the room).
+    open_cols = []
+    if hint in ("up", "down"):
+        from room_graph import _load
+        g = _load(*cur)
+        edge = 0 if hint == "up" else 11
+        open_cols = [col for col in range(64) if g[edge][col] in (64, 192)]
+    for attempt in range(8):
         m = c.mark()
         s = c.state()
-        ex_x = {"left": 4, "right": 1016}.get(hint, s["player_x_tile"] * 16 + s["player_x_fine"])
-        ex_y = {"up": 8, "down": 180}.get(hint, 96)
-        ex.run(c, ex_x, ex_y, room=cur, tol=40, max_steps=300, guard=guard)
-        c.macro(push, lambda c_: room(c_) != cur, 80)
+        if hint in ("left", "right"):
+            ex_x = 4 if hint == "left" else 1016
+            ex_y = 96
+        else:
+            px = s["player_x_tile"]
+            col = min(open_cols, key=lambda cc: abs(cc - px)) if open_cols else px
+            if attempt >= 4 and open_cols:            # later attempts: try other openings
+                col = open_cols[attempt % len(open_cols)]
+            ex_x, ex_y = col * 16 + 8, (8 if hint == "up" else 180)
+        ex.run(c, ex_x, ex_y, room=cur, tol=40, max_steps=320, guard=guard)
+        c.macro(push, lambda c_: room(c_) != cur, 120)
         if room(c) == expected and _stabilize(c, ex, expected):
             return True
         c.rewind(m)
