@@ -69,6 +69,22 @@ def cross(c, ex, hint, expected, i=0) -> bool:
         if room(c) == expected:
             return True
         c.rewind(m)
+    # Ladder climb for up/down: the executor rarely nails a precise ladder ride,
+    # so walk to each ladder column in the room and hold the direction.
+    if hint in ("up", "down"):
+        from room_graph import _load
+        grid = _load(*cur)
+        edge = 0 if hint == "up" else 11
+        cols = [col for col in range(64) if grid[edge][col] in (64, 192)
+                and grid[5][col] in (64, 192, 111)]           # ladder reaching that edge
+        for col in cols:
+            for nud in (0, 8, -8, 4, -4):
+                m = c.mark()
+                if not c.walk_to_px(col * 16 + 8 + nud, tol=2, max_frames=400):
+                    c.rewind(m); continue
+                if c.macro(push, lambda c_: room(c_) != cur, 300) and room(c) == expected:
+                    return True
+                c.rewind(m)
     return c.sample(lambda c_: room(c_) == expected,
                     DIR_ACTS[hint], rng_seed=300 + i, tries=150, horizon=300, guard=guard)
 
