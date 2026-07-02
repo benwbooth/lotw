@@ -99,6 +99,36 @@ def reach_exit(grid, sc, sr, hint):
     return None
 
 
+def exit_columns(grid, sc, sr, hint):
+    """All columns at which `hint` exit is reachable from (sc,sr), each with the
+    path length (shorter = preferred). For down/up these are ladder columns you
+    can actually get to; for left/right the row you leave at."""
+    sr = _settle(grid, sc, sr)
+    q = collections.deque([(sc, sr)])
+    prev = {(sc, sr): None}
+    outs = {}
+    while q:
+        c, r = q.popleft()
+        term = (hint == "down" and r >= H) or (hint == "up" and r < 0) \
+            or (hint == "left" and c <= 0) or (hint == "right" and c >= W - 1)
+        if term:
+            key = c if hint in ("down", "up") else r
+            d = 0
+            cur = (c, r)
+            while prev[cur] is not None:
+                cur = prev[cur][0]
+                d += 1
+            outs[key] = min(outs.get(key, 1e9), d)
+            continue
+        if not (0 <= c < W and 0 <= r < H):
+            continue
+        for nc, nr, mv in neighbors(grid, c, r):
+            if (nc, nr) not in prev:
+                prev[(nc, nr)] = ((c, r), mv)
+                q.append((nc, nr))
+    return outs
+
+
 def reachable_cells(grid, sc, sr):
     sr = _settle(grid, sc, sr)
     seen = {(sc, sr)}
