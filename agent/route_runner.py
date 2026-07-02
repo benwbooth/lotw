@@ -31,8 +31,10 @@ from room_graph import GRAPH, path as room_path  # noqa: E402
 torch.set_num_threads(6)
 
 DIR_ACTS = {
+    # A|UP variants are the high-jump (char 4 / Lyll) — needed to clear up-exits
+    # a plain walk/climb can't reach; harmless for climbers (A|UP ~ jump+up).
     "down":  [DOWN, DOWN | LEFT, DOWN | RIGHT, LEFT, RIGHT, A, UP, NOP],
-    "up":    [UP, UP | LEFT, UP | RIGHT, A, LEFT, RIGHT, NOP],
+    "up":    [A | UP, UP, A | UP | LEFT, A | UP | RIGHT, UP | LEFT, UP | RIGHT, A, LEFT, RIGHT, NOP],
     "left":  [LEFT, A | LEFT, UP, DOWN, A, NOP],
     "right": [RIGHT, A | RIGHT, UP, DOWN, A, NOP],
 }
