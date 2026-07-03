@@ -30,12 +30,12 @@ def _prims():
     upl = [A | UP | LEFT, A | UP | LEFT, LEFT, LEFT]
     upr = [A | UP | RIGHT, A | UP | RIGHT, RIGHT, RIGHT]
     return {
-        "L": [LEFT] * 12,
-        "R": [RIGHT] * 12,
-        "D": [DOWN] * 16,           # climb down a ladder / fall
-        "F": [NOP] * 16,            # coast (let gravity fall off a ledge)
-        "DL": [DOWN | LEFT] * 12,
-        "DR": [DOWN | RIGHT] * 12,
+        "L": [LEFT] * 20,           # long enough to cross a full cell from any edge
+        "R": [RIGHT] * 20,
+        "D": [DOWN] * 18,           # climb down a ladder / fall
+        "F": [NOP] * 18,            # coast (let gravity fall off a ledge)
+        "DL": [DOWN | LEFT] * 18,
+        "DR": [DOWN | RIGHT] * 18,
         "U": up * 6,
         "UL": upl * 6,
         "UR": upr * 6,
