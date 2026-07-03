@@ -159,13 +159,15 @@ def reachable_cells(grid, sc, sr):
     return seen
 
 
-def plan_route(start_room, start_cell, goal_room):
+def plan_route(start_room, start_cell, goal_room, conservative=True):
     """BFS over (room, entry_cell) states — edges are exits actually REACHABLE
     from the entry cell (via exit_columns), landing at the mapped entry cell in
     the next room. Never routes into a trapped pocket. Returns legs
-    [(room, hint, exit_key), ...] ending in goal_room, or None."""
+    [(room, hint, exit_key), ...] ending in goal_room, or None.
+    conservative=False allows the wider 2-tile jump model (the executor can
+    often do those) — use when the conservative plan finds no route."""
     from room_graph import GRAPH
-    _CONSERVATIVE[0] = True        # only executable (well-supported) hops in plans
+    _CONSERVATIVE[0] = conservative
     try:
         start = (start_room, start_cell)
         q = collections.deque([start])
