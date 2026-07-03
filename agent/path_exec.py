@@ -22,10 +22,28 @@ def room(c):
     r = c.ram(); return (r[0x47], r[0x48])
 
 
-def plan(grid, start, target):
-    """BFS over the collision model -> shortest cell path [(col,row), ...] from
-    start to target (excluding start), or None. Uses room_nav.neighbors so the
-    path only steps where the player can actually walk/jump/climb/fall."""
+def _neighbors_pochi(grid, c, r):
+    """Pochi's real move set: walk L/R (then gravity settles), fall straight
+    down, and — crucially — LEVITATE up through any clear vertical run (A|UP
+    floats arbitrarily high, which room_nav's jump model doesn't capture). This
+    yields clean straight-line paths (walk the floor, float straight up a gap)
+    instead of jump-zigzags the executor can't follow."""
+    W, H = room_nav.W, room_nav.H
+    for dc in (-1, 1):                                   # walk, then fall to rest
+        nc = c + dc
+        if not room_nav.solid(grid, nc, r):
+            yield nc, room_nav._settle(grid, nc, r)
+    if not room_nav.solid(grid, c, r + 1):              # fall straight down
+        yield c, room_nav._settle(grid, c, r + 1)
+    if r - 1 >= 0 and not room_nav.solid(grid, c, r - 1):  # levitate up ONE tile
+        yield c, r - 1                                     # (multi-tile climbs = a run of these)
+
+
+def plan(grid, start, target, levitate=True):
+    """BFS -> shortest cell path [(col,row), ...] from start to target
+    (excluding start), or None. levitate=True uses Pochi's float-up move set for
+    clean executable paths; False uses room_nav's jump/ladder model."""
+    nbrs = _neighbors_pochi if levitate else (lambda g, c, r: ((nc, nr) for nc, nr, _ in room_nav.neighbors(g, c, r)))
     q = collections.deque([start]); prev = {start: None}
     while q:
         cur = q.popleft()
@@ -34,36 +52,39 @@ def plan(grid, start, target):
             while prev[x] is not None:
                 out.append(x); x = prev[x]
             return out[::-1]
-        for nc, nr, _mv in room_nav.neighbors(grid, *cur):
-            if 0 <= nr < 12 and (nc, nr) not in prev:
+        for nc, nr in nbrs(grid, *cur):
+            if 0 <= nr < room_nav.H and (nc, nr) not in prev:
                 prev[(nc, nr)] = cur; q.append((nc, nr))
     return None
 
 
-def _step_toward(c, tc, tr, levitate):
-    """One committed action moving the player toward cell (tc,tr). For a rising
-    move a levitating char (Pochi) floats (A|UP); a jumper would need A. For a
-    descending move we DON'T press A (that would float) — walk/fall by gravity,
-    or hold DOWN to climb down a ladder. Same-row -> just walk."""
+def _step_toward(c, tc, tr, levitate, f=0):
+    """One committed action moving the player toward cell (tc,tr), frame index
+    `f` for pulsing. Pochi climbs by PULSING A|UP (~2-on/2-off) — a held press
+    just hovers — so a rising move alternates float/coast on a 4-frame cycle.
+    Descending: no A (walk off / fall / climb down a ladder). Same row: walk."""
     cc, cr = cell(c)
     hor = RIGHT if tc > cc else LEFT if tc < cc else 0
-    if tr < cr:                                  # need to go UP
-        return (A | UP | hor) if levitate else (A | hor if hor else A)
-    if tr > cr:                                  # need to go DOWN
-        return hor if hor else DOWN              # walk off / climb down (no float)
+    if tr < cr:                                  # go UP: pulse the levitation/jump
+        if levitate:
+            return (A | UP | hor) if (f % 4) < 2 else hor   # float on / coast (keep drifting)
+        return (A | hor) if (f % 4) < 2 else hor
+    if tr > cr:                                  # go DOWN
+        return hor if hor else DOWN              # walk off / fall / climb down (no float)
     return hor if hor else NOP                   # same row: walk
 
 
-def follow(c, target, rmxy=None, levitate=True, max_frames_per_cell=48, guard=None, log=None):
+def follow(c, target, rmxy=None, levitate=True, max_frames_per_cell=60, guard=None, log=None):
     """Deterministically drive `c` along the planned path to cell `target` in
     room `rmxy` (default current). Holds each committed action until the cell is
     reached (or it stalls), which reads as smooth, purposeful motion. Returns
     True on arrival."""
     rmxy = rmxy or room(c)
     grid = room_nav.load(*rmxy)
-    path = plan(grid, cell(c), target)
+    path = plan(grid, cell(c), target, levitate=levitate)
     if not path:
         return False
+    fcount = 0                                   # persistent pulse phase (keeps climb rhythm)
     for (tc, tr) in path:
         stalls = 0
         for _ in range(max_frames_per_cell):
@@ -75,7 +96,8 @@ def follow(c, target, rmxy=None, levitate=True, max_frames_per_cell=48, guard=No
             if (cc, cr) == (tc, tr):
                 break
             before = (c.state()["player_x_tile"] * 16 + c.state()["player_x_fine"], c.state()["player_y"])
-            c.do(_step_toward(c, tc, tr, levitate), 1)
+            c.do(_step_toward(c, tc, tr, levitate, fcount), 1)
+            fcount += 1
             after = (c.state()["player_x_tile"] * 16 + c.state()["player_x_fine"], c.state()["player_y"])
             if abs(after[0] - before[0]) + abs(after[1] - before[1]) < 1:
                 stalls += 1
@@ -87,7 +109,7 @@ def follow(c, target, rmxy=None, levitate=True, max_frames_per_cell=48, guard=No
         if room(c) != rmxy:
             return cell(c) == target
         if cell(c) != target and (cell(c)[0], cell(c)[1]) != (tc, tr):
-            np_ = plan(grid, cell(c), target)
+            np_ = plan(grid, cell(c), target, levitate=levitate)
             if np_ is None:
                 break
     return cell(c) == target
