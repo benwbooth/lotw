@@ -14,6 +14,8 @@ For RL throughput build the extension in release (`maturin develop --release`).
 
 from __future__ import annotations
 
+import os
+
 import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
@@ -120,6 +122,15 @@ class LotwEnv(gym.Env):
         self.render_mode = render_mode
         self.action_space = spaces.Discrete(len(ACTIONS))
         self.observation_space = spaces.Box(0, 255, (lotw_env.FRAME_H, lotw_env.FRAME_W, 3), np.uint8)
+        # Economy-of-movement shaping (goto/collect): small per-step costs so the
+        # policy spends effort only when it earns progress. The progress term
+        # (~tiles/step) easily overcomes these when a jump reaches a platform or
+        # magic clears a blocker, but idle jumping/floating, gratuitous attacks,
+        # wasted magic and taking damage net negative. Tunable via env vars.
+        self.jump_coef = float(os.environ.get("LOTW_JUMP_COEF", "0.03"))    # A: jump / Pochi float
+        self.attack_coef = float(os.environ.get("LOTW_ATTACK_COEF", "0.01"))  # B: attack swing
+        self.magic_coef = float(os.environ.get("LOTW_MAGIC_COEF", "0.5"))   # per point of magic spent
+        self.dmg_coef = float(os.environ.get("LOTW_DMG_COEF", "0.6"))       # per HP lost (hazards/enemies)
         self._steps = 0
         self._prev: dict = {}
         self._seen_screens: set = set()
@@ -177,6 +188,7 @@ class LotwEnv(gym.Env):
                 if ok and self._gdist >= 48:
                     break
             self._hp = self._env.ram()[0x58]     # HP watch for the hazard penalty
+            self._prev_mag = self._env.ram()[0x59]  # magic watch for the waste penalty
             return self._obs(), {"state": self._prev,
                                  "goal_delta": self.goal_delta(self._prev)}
         if self.reward_mode == "collect":
@@ -197,9 +209,25 @@ class LotwEnv(gym.Env):
             self._gdist = self._goal_dist(self._prev)
             self._inv0 = sum(r[0x60 + i] for i in range(16))
             self._hp = r[0x58]
+            self._prev_mag = r[0x59]
             return self._obs(), {"state": self._prev,
                                  "goal_delta": self.goal_delta(self._prev)}
         return self._obs(), {"state": self._prev}
+
+    def _effort_penalty(self, a: int) -> float:
+        """Economy-of-movement cost for this frame's action `a` (raw NES button
+        mask): magic actually spent this step, plus a small cost for pressing
+        A (jump / Pochi float) or B (attack). Overcome by real progress, so the
+        policy keeps the *purposeful* jumps/magic and drops the spurious ones."""
+        mag = self._env.ram()[0x59]
+        mag_lost = max(0, self._prev_mag - mag)
+        self._prev_mag = mag
+        pen = self.magic_coef * mag_lost
+        if a & 0x01:  # A = jump / levitation float
+            pen += self.jump_coef
+        if a & 0x02:  # B = attack
+            pen += self.attack_coef
+        return pen
 
     def _goal_dist(self, st) -> float:
         (gx, gy), (grx, gry) = self.goal
@@ -256,7 +284,8 @@ class LotwEnv(gym.Env):
             hp = self._env.ram()[0x58]
             dmg = max(0, self._hp - hp)
             self._hp = hp
-            reward -= 0.6 * dmg
+            reward -= self.dmg_coef * dmg
+            reward -= self._effort_penalty(a)        # economy of movement
             if d < 16:
                 reward = 10.0
                 done = True                          # goal reached: episode ends
@@ -273,7 +302,8 @@ class LotwEnv(gym.Env):
             hp = self._env.ram()[0x58]
             dmg = max(0, self._hp - hp)
             self._hp = hp
-            reward -= 0.6 * dmg
+            reward -= self.dmg_coef * dmg
+            reward -= self._effort_penalty(a)        # economy of movement
             inv = sum(self._env.ram()[0x60 + i] for i in range(16))
             if inv > self._inv0:
                 reward += 30.0                       # collected the item!
