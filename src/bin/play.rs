@@ -12,10 +12,13 @@
 //! miscompile; see `src/frame.rs`). This file only deals with the SDL render /
 //! present / input loop around that runner.
 //!
-//! Usage: `play [rom] [max_frames] [auto]`
-//! - `rom`        ROM path (default `rom/lotw.nes`)
-//! - `max_frames` if non-zero, quit after this many frames and dump a final PPM
-//! - `auto`       the literal string `auto` to run a scripted demo input
+//! Usage: `play [rom] [max_frames] [auto] [file.replay]`
+//! - `rom`         ROM path (default `rom/lotw.nes`)
+//! - `max_frames`  if non-zero, quit after this many frames and dump a final PPM
+//! - `auto`        the literal string `auto` to run a scripted demo input
+//! - `file.replay` any arg ending in `.replay` is played back frame-by-frame
+//!                 (the `frame <count> <buttons>` format from `parse_replay`);
+//!                 live input resumes once the replay ends
 
 mod common;
 
@@ -263,6 +266,19 @@ fn main() -> Result<(), Box<dyn Error>> {
     let rom = args.get(1).map(String::as_str).unwrap_or("rom/lotw.nes");
     let max_frames: usize = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(0);
     let autostart = args.get(3).is_some_and(|s| s == "auto");
+    // Optional replay playback: any arg ending in `.replay` is played back
+    // frame-by-frame. parse_replay returns a 1-based vector (index 0 synthetic),
+    // so the real inputs are in [1..].
+    let replay: Option<Vec<u8>> = args
+        .iter()
+        .skip(1)
+        .find(|a| a.ends_with(".replay"))
+        .map(|p| common::parse_replay(p))
+        .transpose()?;
+    if let Some(rp) = &replay {
+        println!("replay: {} frames", rp.len().saturating_sub(1));
+    }
+    let mut replay_ended = false;
 
     // Load the ROM (with power-on RAM pattern) and boot the game coroutine.
     let engine = common::load_rom(rom, true)?;
@@ -427,6 +443,18 @@ fn main() -> Result<(), Box<dyn Error>> {
                 }
             }
         }
+        // Replay playback overrides live input: feed the recorded frame until the
+        // replay is exhausted, then hand control back to the keyboard/gamepad.
+        if let Some(rp) = &replay {
+            let idx = frames + 1; // parse_replay is 1-based
+            if idx < rp.len() {
+                buttons = rp[idx] as i32;
+            } else if !replay_ended {
+                replay_ended = true;
+                println!("replay finished at frame {frames} — live input resumed");
+            }
+        }
+
         // Latch the assembled input into the engine for this frame, and record
         // it for deterministic replay.
         runner.engine_mut().ppu.buttons = buttons as u8;
