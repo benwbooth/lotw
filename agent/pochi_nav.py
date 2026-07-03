@@ -108,6 +108,37 @@ def navigate(c, target, rmxy=None, budget=80, guard=None, log=None):
     return cell(c) == target
 
 
+def cross(c, hint, nxt, targets=None, guard=None, log=None):
+    """Cross to adjacent room `nxt` (direction `hint`): empirically navigate to a
+    cell just inside the exit edge, then push across. `targets` overrides the
+    candidate interior cells (e.g. force the col-61 gloves drop)."""
+    import room_nav
+    from composer import A, UP
+    cur = room(c)
+    g = room_nav.load(*cur)
+    push = {"right": RIGHT, "left": LEFT, "down": DOWN, "up": A | UP}[hint]
+    if targets is None:
+        if hint in ("up", "down"):
+            edge = 0 if hint == "up" else 11
+            interior = 1 if hint == "up" else 10
+            targets = [(cc, interior) for cc in range(64) if (g[edge][cc] & 0x3F) < 48]
+        else:
+            side = 0 if hint == "left" else 63
+            interior = 2 if hint == "left" else 61
+            targets = [(interior, rr) for rr in range(12) if (g[rr][side] & 0x3F) < 48]
+    here = cell(c)
+    def leftcur(c_): return room(c_) != cur or (guard(c_) if guard else False)
+    for tgt in sorted(targets, key=lambda t: abs(t[0] - here[0]) + abs(t[1] - here[1])):
+        m = c.mark()
+        navigate_plan(c, tgt, rmxy=cur, guard=leftcur, log=log)
+        if room(c) == cur and abs(cell(c)[0] - tgt[0]) + abs(cell(c)[1] - tgt[1]) <= 2:
+            c.macro(push, lambda c_: room(c_) != cur, 80)
+            if room(c) == nxt:
+                return True
+        c.rewind(m)
+    return False
+
+
 def navigate_plan(c, target, rmxy=None, guard=None, log=None):
     """Subgoal-guided empirical navigation: a static BFS plan supplies the
     detour-aware waypoints (so we don't get trapped in local minima), and the
