@@ -109,21 +109,26 @@ class Composer:
         return False
 
     @staticmethod
-    def _energy(sfx, jump_w, rev_w):
-        """Effort cost of an input suffix: frames + weighted jumps (A) and
-        horizontal direction reversals — the 'wasted energy' of twitchy play."""
+    def _energy(sfx, jump_w, rev_w, attack_w=0.0):
+        """Effort cost of an input suffix: frames + weighted jumps (A), horizontal
+        direction reversals, and attacks (B — each costs MAGIC, so this is the
+        'wasted energy' of firing at nothing). Minimizing it yields deliberate,
+        low-magic play."""
         jumps = 0
+        attacks = 0
         revs = 0
         last = 0
         for b in sfx:
             if b & 1:
                 jumps += 1
+            if b & 2:
+                attacks += 1
             d = 1 if b & 128 else -1 if b & 64 else 0
             if d:
                 if last and d != last:
                     revs += 1
                 last = d
-        return len(sfx) + jump_w * jumps + rev_w * revs
+        return len(sfx) + jump_w * jumps + rev_w * revs + attack_w * attacks
 
     def sample(self, goal, actions: list[int], rng_seed: int = 0,
                tries: int = 200, horizon: int = 800, frame_skip: int = 4,
