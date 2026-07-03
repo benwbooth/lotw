@@ -131,6 +131,10 @@ class LotwEnv(gym.Env):
         self.attack_coef = float(os.environ.get("LOTW_ATTACK_COEF", "0.01"))  # B: attack swing
         self.magic_coef = float(os.environ.get("LOTW_MAGIC_COEF", "0.5"))   # per point of magic spent
         self.dmg_coef = float(os.environ.get("LOTW_DMG_COEF", "0.6"))       # per HP lost (hazards/enemies)
+        # Commitment: penalize flipping horizontal direction (the twitchy
+        # left-right-left "seizure"). A genuinely needed turn is paid back by
+        # progress; pure jitter is not. This is the main naturalness lever.
+        self.reversal_coef = float(os.environ.get("LOTW_REVERSAL_COEF", "0.15"))
         self._steps = 0
         self._prev: dict = {}
         self._seen_screens: set = set()
@@ -189,6 +193,7 @@ class LotwEnv(gym.Env):
                     break
             self._hp = self._env.ram()[0x58]     # HP watch for the hazard penalty
             self._prev_mag = self._env.ram()[0x59]  # magic watch for the waste penalty
+            self._prev_hdir = 0                  # last horizontal heading (commitment)
             return self._obs(), {"state": self._prev,
                                  "goal_delta": self.goal_delta(self._prev)}
         if self.reward_mode == "collect":
@@ -210,6 +215,7 @@ class LotwEnv(gym.Env):
             self._inv0 = sum(r[0x60 + i] for i in range(16))
             self._hp = r[0x58]
             self._prev_mag = r[0x59]
+            self._prev_hdir = 0
             return self._obs(), {"state": self._prev,
                                  "goal_delta": self.goal_delta(self._prev)}
         return self._obs(), {"state": self._prev}
@@ -227,6 +233,11 @@ class LotwEnv(gym.Env):
             pen += self.jump_coef
         if a & 0x02:  # B = attack
             pen += self.attack_coef
+        hdir = 1 if (a & 0x80) else -1 if (a & 0x40) else 0   # RIGHT=0x80, LEFT=0x40
+        if hdir != 0:
+            if self._prev_hdir != 0 and hdir != self._prev_hdir:
+                pen += self.reversal_coef                    # penalize a direction flip
+            self._prev_hdir = hdir
         return pen
 
     def _goal_dist(self, st) -> float:
