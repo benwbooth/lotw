@@ -15,7 +15,14 @@ import collections
 import csv
 import glob
 
-OPEN = {64, 192, 111}  # ladder / vertical shaft / air = passable edge cell
+OPEN = {64, 192, 111}  # (legacy) ladder / vertical shaft / air
+
+
+def _passable(v):
+    """Matches room_nav's collision model: solid iff tile_id (low 6 bits) >= 48
+    or == 2 (locked). Everything else is a passable edge cell."""
+    t = v & 0x3F
+    return t < 48 and t != 2
 
 
 def _load(x, y):
@@ -29,10 +36,10 @@ def _build():
         grid[(x, y)] = _load(x, y)
     g = collections.defaultdict(dict)
     for (x, y), r in grid.items():
-        left = any(r[row][0] in OPEN for row in range(12))
-        right = any(r[row][63] in OPEN for row in range(12))
-        top = any(r[0][c] in OPEN for c in range(64))
-        bot = any(r[11][c] in OPEN for c in range(64))
+        left = any(_passable(r[row][0]) for row in range(12))
+        right = any(_passable(r[row][63]) for row in range(12))
+        top = any(_passable(r[0][c]) for c in range(64))
+        bot = any(_passable(r[11][c]) for c in range(64))
         # horizontal (not the hub row 16)
         if y != 16:
             if x > 0 and left:
