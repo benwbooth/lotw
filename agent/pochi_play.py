@@ -166,11 +166,13 @@ def open_chest(ex, c, need_key=True, log=print):
         cc = Composer(prefix=state)
         # 1. descend off any top-edge perch (else float-up ejects to the room above)
         cc.macro(DOWN, lambda c_: c_.state()["player_y"] // 16 >= 1 or gd(c_), 40)
-        # 2. traverse toward the chest column in bursts (tolerate falls through gaps)
-        for _ in range(24):
-            xt = cc.state()["player_x_tile"]
-            if abs(xt - ccol) <= 3 or gd(cc): break
-            cc.do(LEFT if xt > ccol else RIGHT, 6)
+        # 2. nav (BFS + executor) to a reachable cell near the chest. room_nav's
+        #    reachable set (jump model) finds the access cell even when a naive
+        #    walk-left would hit walls; levitation then bridges the last gap.
+        g = room_nav.load(*rmxy); rc = room_nav.reachable_cells(g, *cell(cc))
+        near = sorted([(x, y) for x, y in rc if abs(x - ccol) <= 4 and abs(y - crow) <= 5],
+                      key=lambda t: abs(t[0] - ccol) + abs(t[1] - crow))
+        if near: nav_cell(ex, cc, rmxy, near[:5])
         # 3. levitation-aware open: A|UP floats up to chests ABOVE (Pochi levitates,
         #    which room_nav's jump model under-counts); also down/side/break. The
         #    in-room guard rewinds any float-out to the neighbouring room.
