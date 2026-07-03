@@ -134,9 +134,10 @@ def route_to_room(ex, c, goal_room, checkpoint=None, log=print):
             log(f"  STUCK {rmxy} --{hint}--> {tgt}"); break
     c.log[:] = bytearray(state); c.env.reset_replay(state); return room(Composer(prefix=state)) == goal_room
 
-def open_chest(ex, c, need_key=True, log=print):
+def open_chest(ex, c, need_key=True, log=print, hold=3):
     """In the current room, find the $e9 locked chest, get a key if needed, nav to
-    it, open it. Returns True if an inventory item was gained."""
+    it, open it. Returns True if an inventory item was gained. hold>1 makes the
+    key-hunt/open searches commit to actions in bursts (natural, less twitchy)."""
     rmxy = room(c)
     ch = [o for o in objects(c) if o["tile"] == 0xe9]
     if not ch:
@@ -157,7 +158,7 @@ def open_chest(ex, c, need_key=True, log=print):
             # movement to find them; DOWN to descend, A|UP to float up to any level.
             cc.sample(lambda c_: keys(c_) >= 1,
                       [B, B|LEFT, B|RIGHT, B|UP, B|DOWN, LEFT, RIGHT, DOWN, DOWN|LEFT, DOWN|RIGHT, A|UP, NOP],
-                      rng_seed=r, tries=450, horizon=300, guard=gd)
+                      rng_seed=r, tries=450, horizon=300, guard=gd, hold=hold)
             if keys(cc) >= 1: state = bytes(cc.log); log(f"  got key (retry {r})"); break
         else:
             log("  couldn't get a key"); return False
@@ -179,7 +180,7 @@ def open_chest(ex, c, need_key=True, log=print):
         if room(cc) == rmxy:
             cc.sample(lambda c_: invsum(c_) > i0,
                       [A|UP, A|UP|LEFT, A|UP|RIGHT, LEFT, RIGHT, DOWN, DOWN|LEFT, B, B|LEFT, B|RIGHT, NOP],
-                      rng_seed=r, tries=800, horizon=220, guard=gd)
+                      rng_seed=r, tries=800, horizon=220, guard=gd, hold=hold)
         if invsum(cc) > i0:
             c.log[:] = bytearray(cc.log); c.env.reset_replay(bytes(cc.log)); return True
     return False
