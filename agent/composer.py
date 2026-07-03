@@ -108,26 +108,49 @@ class Composer:
         self.rewind(start)
         return False
 
+    @staticmethod
+    def _energy(sfx, jump_w, rev_w):
+        """Effort cost of an input suffix: frames + weighted jumps (A) and
+        horizontal direction reversals — the 'wasted energy' of twitchy play."""
+        jumps = 0
+        revs = 0
+        last = 0
+        for b in sfx:
+            if b & 1:
+                jumps += 1
+            d = 1 if b & 128 else -1 if b & 64 else 0
+            if d:
+                if last and d != last:
+                    revs += 1
+                last = d
+        return len(sfx) + jump_w * jumps + rev_w * revs
+
     def sample(self, goal, actions: list[int], rng_seed: int = 0,
                tries: int = 200, horizon: int = 800, frame_skip: int = 4,
-               guard=None, proposer=None, hold=1) -> bool:
+               guard=None, proposer=None, hold=1, cost_weights=None) -> bool:
         """Stochastic search: rollouts of random actions (from `actions`) until
-        `goal(self)`; keeps the SHORTEST winning suffix. `guard(self)` aborts a
+        `goal(self)`; keeps the CHEAPEST winning suffix. `guard(self)` aborts a
         rollout early (e.g. death). Rewinds between tries; stitches the win.
         `proposer(self) -> button` (e.g. a trained policy) replaces uniform
         sampling when given — coherent navigation makes goal hits far denser.
         `hold`>1: commit to each chosen action for 1..hold random bursts (each
-        burst = frame_skip frames) instead of re-rolling every step — the winning
-        suffix reads as committed, natural motion instead of per-frame jitter."""
+        burst = frame_skip frames) instead of re-rolling every step.
+        `cost_weights`=(jump_w, rev_w): score wins by ENERGY (frames + weighted
+        jumps + direction-reversals) and keep the least-effort route — natural,
+        deliberate motion. Default (None) keeps the shortest-frame win."""
         start = self.mark()
         best: bytearray | None = None
+        best_score = None
         rng = np.random.default_rng(rng_seed)
         for _ in range(tries):
             self.rewind(start)
             if proposer is not None and hasattr(proposer, "reset"):
                 proposer.reset()
             suffix = bytearray()
-            hor = horizon if best is None else min(horizon, len(best) // frame_skip)
+            # cap rollout length by the best FRAMES so far only when minimizing
+            # frames; energy-mode may prefer a longer-but-calmer route, so use
+            # the full horizon there.
+            hor = horizon if (best is None or cost_weights is not None) else min(horizon, len(best) // frame_skip)
             ok = False
             b = 0
             held = 0
@@ -146,8 +169,13 @@ class Composer:
                 if goal(self):
                     ok = True
                     break
-            if ok and (best is None or len(suffix) < len(best)):
-                best = suffix
+            if ok:
+                if cost_weights is not None:
+                    sc = self._energy(suffix, *cost_weights)
+                    if best is None or sc < best_score:
+                        best, best_score = suffix, sc
+                elif best is None or len(suffix) < len(best):
+                    best = suffix
         self.rewind(start)
         if best is None:
             return False

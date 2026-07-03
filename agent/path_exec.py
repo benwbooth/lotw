@@ -74,6 +74,67 @@ def _step_toward(c, tc, tr, levitate, f=0):
     return hor if hor else NOP                   # same row: walk
 
 
+def _micro_pool(dc, dr):
+    """Small action pool aimed at an adjacent waypoint (dc,dr from current)."""
+    hor = [RIGHT] if dc > 0 else [LEFT] if dc < 0 else []
+    if dr < 0:      # up: pulse the float
+        base = [A | UP] + [A | UP | h for h in hor] + [NOP] + hor
+    elif dr > 0:    # down: fall / drift down (no float)
+        base = [DOWN] + [h for h in hor] + [NOP] + hor
+    else:           # same row: walk
+        base = hor + [NOP]
+    return base or [NOP]
+
+
+def follow_search(c, target, rmxy=None, guard=None, hold=3, levitate=False, log=None):
+    """Goal-directed EFFICIENT executor: plan subgoal waypoints (levitation-aware
+    BFS), then reach each with a small energy-scored micro-search (held bursts,
+    cheapest route wins). Every input serves the next subgoal, and the least-
+    effort way to reach it is chosen — deliberate, natural motion that still
+    solves precise vertical maneuvers a deterministic pulse can't. Returns True
+    on arrival at `target`."""
+    rmxy = rmxy or room(c)
+    grid = room_nav.load(*rmxy)
+    def inroom(c_): return room(c_) == rmxy
+    for _rep in range(4):
+        if cell(c) == target:
+            return True
+        path = plan(grid, cell(c), target, levitate=levitate)
+        if not path:
+            return False
+        progressed = False
+        for (tc, tr) in path:
+            if guard is not None and guard(c):
+                return False
+            cc, cr = cell(c)
+            if (cc, cr) == (tc, tr):
+                continue
+            pool = _micro_pool(tc - cc, tr - cr)
+            # On an up-move, A|UP pulses ARE the locomotion — don't penalize them;
+            # only penalize reversals. Horizontal/down: penalize gratuitous jumps.
+            cw = (0, 8) if tr < cr else (2, 8)
+            hor_frames = 60 if tr < cr else 30
+            def reached(c_, tc=tc, tr=tr):
+                return cell(c_) == (tc, tr) or not inroom(c_)
+            for seed in range(3):        # a few seeds for the precise foothold jumps
+                m = c.mark()
+                c.sample(reached, pool, rng_seed=(tc * 13 + tr + seed * 101), tries=300, horizon=hor_frames,
+                         hold=hold, cost_weights=cw,
+                         guard=(guard if guard is not None else (lambda c_: not inroom(c_))))
+                if cell(c) == (tc, tr) or not inroom(c):
+                    break
+                c.rewind(m)
+            if not inroom(c):
+                return cell(c) == target
+            if cell(c) == (tc, tr):
+                progressed = True
+            else:
+                break          # micro-search stalled: re-plan from here
+        if not progressed:
+            break
+    return cell(c) == target
+
+
 def follow(c, target, rmxy=None, levitate=True, max_frames_per_cell=60, guard=None, log=None):
     """Deterministically drive `c` along the planned path to cell `target` in
     room `rmxy` (default current). Holds each committed action until the cell is
