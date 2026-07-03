@@ -145,11 +145,19 @@ def open_chest(ex, c, need_key=True, log=print):
     log(f"  chest at ({ccol},{crow})")
     def gd(c_): return c_.ram()[0x40] != 4 or (c_.ram()[0x47], c_.ram()[0x48]) != rmxy
     state = bytes(c.log)
+    # descend off any top-edge perch first, so the key-hunt & open act from inside
+    # the room (a top-edge float-up would eject to the room above).
+    cc0 = Composer(prefix=state)
+    cc0.macro(DOWN, lambda c_: c_.state()["player_y"] // 16 >= 1 or gd(c_), 40)
+    if room(cc0) == rmxy: state = bytes(cc0.log)
     if need_key and keys(Composer(prefix=state)) < 1:
-        for r in range(5):
+        for r in range(6):
             cc = Composer(prefix=state)
-            cc.sample(lambda c_: keys(c_) >= 1, [B, B|LEFT, B|RIGHT, B|UP, B|DOWN, LEFT, RIGHT, UP, DOWN, NOP],
-                      rng_seed=r, tries=350, horizon=260, guard=gd)
+            # roam-and-attack: B to hit enemies (they drop keys when you hold <2),
+            # movement to find them; DOWN to descend, A|UP to float up to any level.
+            cc.sample(lambda c_: keys(c_) >= 1,
+                      [B, B|LEFT, B|RIGHT, B|UP, B|DOWN, LEFT, RIGHT, DOWN, DOWN|LEFT, DOWN|RIGHT, A|UP, NOP],
+                      rng_seed=r, tries=450, horizon=300, guard=gd)
             if keys(cc) >= 1: state = bytes(cc.log); log(f"  got key (retry {r})"); break
         else:
             log("  couldn't get a key"); return False
