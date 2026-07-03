@@ -110,12 +110,15 @@ class Composer:
 
     def sample(self, goal, actions: list[int], rng_seed: int = 0,
                tries: int = 200, horizon: int = 800, frame_skip: int = 4,
-               guard=None, proposer=None) -> bool:
+               guard=None, proposer=None, hold=1) -> bool:
         """Stochastic search: rollouts of random actions (from `actions`) until
         `goal(self)`; keeps the SHORTEST winning suffix. `guard(self)` aborts a
         rollout early (e.g. death). Rewinds between tries; stitches the win.
         `proposer(self) -> button` (e.g. a trained policy) replaces uniform
-        sampling when given — coherent navigation makes goal hits far denser."""
+        sampling when given — coherent navigation makes goal hits far denser.
+        `hold`>1: commit to each chosen action for 1..hold random bursts (each
+        burst = frame_skip frames) instead of re-rolling every step — the winning
+        suffix reads as committed, natural motion instead of per-frame jitter."""
         start = self.mark()
         best: bytearray | None = None
         rng = np.random.default_rng(rng_seed)
@@ -126,11 +129,15 @@ class Composer:
             suffix = bytearray()
             hor = horizon if best is None else min(horizon, len(best) // frame_skip)
             ok = False
+            b = 0
+            held = 0
             for _ in range(hor):
                 if proposer is not None:
                     b = proposer(self)
-                else:
+                elif held <= 0:
                     b = actions[int(rng.integers(0, len(actions)))]
+                    held = int(rng.integers(1, hold + 1)) if hold > 1 else 1
+                held -= 1
                 for _ in range(frame_skip):
                     self.env.advance(b)
                     suffix.append(b)
