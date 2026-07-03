@@ -63,7 +63,7 @@ def make_env(checkpoint, max_steps, reward_mode):
         env = gym.wrappers.GrayscaleObservation(env, keep_dim=False)
         env = gym.wrappers.ResizeObservation(env, (84, 84))
         env = gym.wrappers.FrameStackObservation(env, 4)
-        if reward_mode == "goto":
+        if reward_mode in ("goto", "collect"):
             env = GoalPlanes(env)
         return env
 
@@ -120,7 +120,7 @@ def main():
     p.add_argument("--vf-coef", type=float, default=0.5)
     p.add_argument("--checkpoint", default="fixtures/reference/outside_walk.replay")
     p.add_argument("--reward-mode", default="explore",
-                   choices=["explore", "explore_lab", "goto", "motion"])
+                   choices=["explore", "explore_lab", "goto", "collect", "motion"])
     p.add_argument("--vec", default="async", choices=["async", "sync"],
                    help="async = one env per subprocess (REQUIRED for >1 env; see below)")
     p.add_argument("--save-path", default="agent/runs/ppo.pt")

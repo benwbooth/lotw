@@ -21,9 +21,11 @@ ROOM_W, ROOM_H = 1024, 192
 
 
 class GotoExecutor:
-    def __init__(self, checkpoint: str = "agent/runs/ppo_goto2.pt", seed: int = 0):
+    def __init__(self, checkpoint: str = "agent/runs/ppo_goto2.pt", seed: int = 0,
+                 device: str | None = None):
+        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         ck = torch.load(checkpoint, map_location="cpu", weights_only=False)
-        self.agent = Agent(len(ACTIONS), in_ch=6)
+        self.agent = Agent(len(ACTIONS), in_ch=6).to(self.device)
         self.agent.load_state_dict(ck["model"])
         self.agent.eval()
         self.rng = np.random.default_rng(seed)
@@ -73,7 +75,7 @@ class GotoExecutor:
         for _ in range(max_steps):
             if self.dist(c, goal) <= tol:
                 return True
-            o = torch.tensor(self._obs(c, goal), dtype=torch.float32).unsqueeze(0)
+            o = torch.tensor(self._obs(c, goal), dtype=torch.float32).unsqueeze(0).to(self.device)
             with torch.no_grad():
                 logits = self.agent.actor(self.agent.features(o))
             a = torch.distributions.Categorical(logits=logits).sample().item()

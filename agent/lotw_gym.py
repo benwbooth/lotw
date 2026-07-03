@@ -179,6 +179,26 @@ class LotwEnv(gym.Env):
             self._hp = self._env.ram()[0x58]     # HP watch for the hazard penalty
             return self._obs(), {"state": self._prev,
                                  "goal_delta": self.goal_delta(self._prev)}
+        if self.reward_mode == "collect":
+            # "collect" skill = goto a chest and OPEN it. The goal is the live
+            # $e9 locked-chest object; reward is goto-style progress PLUS a big
+            # payout on inventory increment (the chest actually opened, possibly
+            # after breaking blocks / touching with a key). Warm-starts from the
+            # goto policy (identical observation); it just learns the last step:
+            # break-through + open at the goal instead of merely arriving.
+            r = self._env.ram()
+            chest = None
+            for slot in range(12):
+                o = 0x400 + slot * 16
+                if r[o + 1] != 0 and r[o] == 0xe9:
+                    chest = (r[o + 0xD] * 16 + 8, r[o + 0xE]); break
+            gs = self._prev
+            self.goal = (chest or self._pos(gs), (gs["map_screen_x"], gs["map_screen_y"]))
+            self._gdist = self._goal_dist(self._prev)
+            self._inv0 = sum(r[0x60 + i] for i in range(16))
+            self._hp = r[0x58]
+            return self._obs(), {"state": self._prev,
+                                 "goal_delta": self.goal_delta(self._prev)}
         return self._obs(), {"state": self._prev}
 
     def _goal_dist(self, st) -> float:
@@ -243,6 +263,24 @@ class LotwEnv(gym.Env):
             if left_gameplay or surfaced:
                 reward = -8.0                         # dying is a hard failure
             left_gameplay = left_gameplay or surfaced
+        elif self.reward_mode == "collect":
+            # Dense progress toward the chest, then a big payout when the
+            # inventory actually grows (chest opened). Arrival alone is NOT the
+            # goal — opening is — so distance never ends the episode.
+            d = self._goal_dist(state)
+            reward = (self._gdist - d) / 16.0
+            self._gdist = d
+            hp = self._env.ram()[0x58]
+            dmg = max(0, self._hp - hp)
+            self._hp = hp
+            reward -= 0.6 * dmg
+            inv = sum(self._env.ram()[0x60 + i] for i in range(16))
+            if inv > self._inv0:
+                reward += 30.0                       # collected the item!
+                done = True
+            if left_gameplay or surfaced:
+                reward = -8.0
+            left_gameplay = left_gameplay or surfaced
         elif self.reward_mode == "explore_lab":
             # Labyrinth-only exploration. The plain "explore" policy discovered a
             # loophole: climb back UP the entry ladder and farm the big, safe
@@ -272,7 +310,7 @@ class LotwEnv(gym.Env):
         terminated = bool(done) or left_gameplay
         truncated = self._steps >= self.max_steps
         info = {"state": state, "screens": len(self._seen_screens), "cells": len(self._seen_cells)}
-        if self.reward_mode == "goto":
+        if self.reward_mode in ("goto", "collect"):
             info["goal_delta"] = self.goal_delta(state)
         return self._obs(), reward, terminated, truncated, info
 

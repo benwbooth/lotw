@@ -39,15 +39,17 @@ def nav_cell(ex, c, rmxy, targets):
         path = _path_to(g, cell(c), t)
         if path: break
     if not path: return cell(c)
-    for (wc, wr) in path:
+    # subsample waypoints (the executor covers ground between them) for speed
+    wps = path[::2] + ([path[-1]] if path and path[-1] not in path[::2] else [])
+    for (wc, wr) in wps:
         if room(c) != rmxy: break
-        for k in range(4):
-            m = c.mark(); ex.run(c, wc * 16 + 8, wr * 16 + 8, room=rmxy, tol=13, max_steps=90, guard=gd); cp = cell(c)
-            if room(c) != rmxy or (abs(cp[0] - wc) <= 1 and abs(cp[1] - wr) <= 1): break
+        for k in range(2):
+            m = c.mark(); ex.run(c, wc * 16 + 8, wr * 16 + 8, room=rmxy, tol=16, max_steps=70, guard=gd); cp = cell(c)
+            if room(c) != rmxy or (abs(cp[0] - wc) <= 2 and abs(cp[1] - wr) <= 2): break
             hor = RIGHT if wc > cp[0] else (LEFT if wc < cp[0] else 0)
             rec = (DOWN | hor) if wr > cp[1] else (A | UP | hor if wr < cp[1] else A | hor)
-            c.macro(rec, lambda c_: (cell(c_)[0] == wc and abs(cell(c_)[1] - wr) <= 1) or gd(c_), 26)
-            if abs(cell(c)[0] - wc) <= 1 and abs(cell(c)[1] - wr) <= 1: break
+            c.macro(rec, lambda c_: (cell(c_)[0] == wc and abs(cell(c_)[1] - wr) <= 1) or gd(c_), 24)
+            if abs(cell(c)[0] - wc) <= 2 and abs(cell(c)[1] - wr) <= 2: break
             c.rewind(m)
     return cell(c)
 
@@ -67,13 +69,18 @@ def cross(ex, c, hint, target, exit_cells=None):
             exit_cells = [(ec, rr) for rr in rows]
     def gd(c_): return c_.ram()[0x40] != 4 or c_.ram()[0x48] == 16
     push = {"left": LEFT, "right": RIGHT, "up": A | UP, "down": DOWN}[hint]
-    for _ in range(6):
+    # sort exit cells nearest-first so nav_cell picks a short path
+    px = cell(c)[0]
+    exit_cells = sorted(exit_cells, key=lambda t: abs(t[0] - px))
+    for _ in range(3):
         m = c.mark()
         nav_cell(ex, c, cur, exit_cells)
-        if room(c) == cur:
-            c.sample(lambda c_: (c_.ram()[0x47], c_.ram()[0x48]) == target,
-                     [push, push | (RIGHT if hint in ("up","down") else 0), DOWN, RIGHT, LEFT, NOP],
-                     rng_seed=_ + hash((cur, hint)) % 500, tries=200, horizon=170, guard=gd)
+        if room(c) == cur:              # at/near the edge -> push across
+            c.macro(push, lambda c_: (c_.ram()[0x47], c_.ram()[0x48]) != cur, 100)
+            if room(c) == cur:
+                c.sample(lambda c_: (c_.ram()[0x47], c_.ram()[0x48]) == target,
+                         [push, DOWN, RIGHT, LEFT, A | UP, NOP],
+                         rng_seed=_ + hash((cur, hint)) % 500, tries=100, horizon=150, guard=gd)
         if room(c) == target: return True
         c.rewind(m)
     return False
@@ -95,6 +102,38 @@ def route(ex, c, legs, log=print):
             c.log[:] = bytearray(state); c.env.reset_replay(state); return False
     c.log[:] = bytearray(state); c.env.reset_replay(state); return True
 
+def _exit_cells(hint, key):
+    if hint == "up": return [(key, 0)]
+    if hint == "down": return [(key, 11)]
+    if hint == "left": return [(1, key), (0, key)]
+    return [(62, key), (63, key)]
+
+def route_to_room(ex, c, goal_room, checkpoint=None, log=print):
+    """Entry-aware routing: re-plan (aggressive jumps) from the ACTUAL cell after
+    each leg (execution drifts), cross to the planned exit cell, checkpoint. This
+    respects intra-room reachability (never routes into a walled pocket)."""
+    state = bytes(c.log)
+    for _ in range(40):
+        cc = Composer(prefix=state)
+        if room(cc) == goal_room:
+            c.log[:] = bytearray(state); c.env.reset_replay(state); return True
+        legs = room_nav.plan_route(room(cc), cell(cc), goal_room, conservative=False)
+        if not legs:
+            log(f"  no plan from {room(cc)}@{cell(cc)} to {goal_room}"); break
+        rmxy, hint, key = legs[0]
+        tgt = GRAPH[rmxy][hint]
+        ok = False
+        for r in range(4):
+            cc = Composer(prefix=state)
+            if cross(ex, cc, hint, tgt, exit_cells=_exit_cells(hint, key)):
+                state = bytes(cc.log); ok = True
+                log(f"  {rmxy}@{cell(Composer(prefix=state))} <- {hint}->{tgt} (retry {r})")
+                if checkpoint: open(checkpoint, "wb").write(state)
+                break
+        if not ok:
+            log(f"  STUCK {rmxy} --{hint}--> {tgt}"); break
+    c.log[:] = bytearray(state); c.env.reset_replay(state); return room(Composer(prefix=state)) == goal_room
+
 def open_chest(ex, c, need_key=True, log=print):
     """In the current room, find the $e9 locked chest, get a key if needed, nav to
     it, open it. Returns True if an inventory item was gained."""
@@ -115,12 +154,22 @@ def open_chest(ex, c, need_key=True, log=print):
         else:
             log("  couldn't get a key"); return False
     i0 = invsum(Composer(prefix=state))
-    for r in range(6):
+    for r in range(8):
         cc = Composer(prefix=state)
-        nav_cell(ex, cc, rmxy, [(ccol-1,crow),(ccol,crow),(ccol,crow+1),(ccol+1,crow),(ccol-2,crow)])
-        if abs(cell(cc)[0]-ccol) <= 4:
-            cc.sample(lambda c_: invsum(c_) > i0, [RIGHT, LEFT, UP, A|UP, RIGHT|A, LEFT|A, B, DOWN, NOP],
-                      rng_seed=30+r, tries=250, horizon=150, guard=gd)
+        # 1. descend off any top-edge perch (else float-up ejects to the room above)
+        cc.macro(DOWN, lambda c_: c_.state()["player_y"] // 16 >= 1 or gd(c_), 40)
+        # 2. traverse toward the chest column in bursts (tolerate falls through gaps)
+        for _ in range(24):
+            xt = cc.state()["player_x_tile"]
+            if abs(xt - ccol) <= 3 or gd(cc): break
+            cc.do(LEFT if xt > ccol else RIGHT, 6)
+        # 3. levitation-aware open: A|UP floats up to chests ABOVE (Pochi levitates,
+        #    which room_nav's jump model under-counts); also down/side/break. The
+        #    in-room guard rewinds any float-out to the neighbouring room.
+        if room(cc) == rmxy:
+            cc.sample(lambda c_: invsum(c_) > i0,
+                      [A|UP, A|UP|LEFT, A|UP|RIGHT, LEFT, RIGHT, DOWN, DOWN|LEFT, B, B|LEFT, B|RIGHT, NOP],
+                      rng_seed=r, tries=800, horizon=220, guard=gd)
         if invsum(cc) > i0:
             c.log[:] = bytearray(cc.log); c.env.reset_replay(bytes(cc.log)); return True
     return False
