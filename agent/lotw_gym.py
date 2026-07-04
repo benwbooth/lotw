@@ -315,27 +315,24 @@ class LotwEnv(gym.Env):
             # UP/around (the enemy-ride detour) instead of parking at the wall.
             cur_cell = cell_of(state)
             if cur_cell not in self._seen_cells:
-                reward += 0.5
+                reward += 0.3                       # bounded (finite cells): explore
                 self._seen_cells.add(cur_cell)
-            # Enemy-mount incentive: reward standing ON an enemy (Pochi is
-            # contact-immune and rides enemies as platforms). This is the direct
-            # precursor to the ride-up-and-over that gets past the walled col; a
-            # bonus for climbing while mounted rewards the ride itself.
+            # Ride-up signal ONLY (no per-step mount bonus — that gets farmed):
+            # reward reaching a NEW height while standing on an enemy. Bounded and
+            # only earnable by actually riding an enemy UPWARD (the escape detour).
             ram = self._env.ram()
             px_t, py = state["player_x_tile"], state["player_y"]
             for slot in range(12):
                 o = 0x400 + slot * 16
-                if ram[o + 1] == 0 or ram[o] == 0xE9:      # inactive or a chest
+                if ram[o + 1] == 0 or ram[o] == 0xE9:
                     continue
                 ex_t, ey = ram[o + 0xD], ram[o + 0xE]
-                if abs(px_t - ex_t) <= 1 and 0 <= (ey - py) <= 18:   # Pochi just above it
-                    reward += 0.5
-                    if py < getattr(self, "_ride_hi", 999):          # riding to a new height
-                        self._ride_hi = py
-                        reward += 1.0
+                if abs(px_t - ex_t) <= 1 and 0 <= (ey - py) <= 18 and py < self._ride_hi:
+                    self._ride_hi = py
+                    reward += 1.0                   # rode an enemy to a new height
                     break
             if state["map_screen_x"] < sx:                 # crossed LEFT out of the trap room
-                reward = 20.0
+                reward = 40.0                               # dominate the shaping bonuses
                 done = True
             elif (state["map_screen_x"], state["map_screen_y"]) != (sx, sy) and not left_gameplay:
                 reward = -5.0                              # dropped/moved into a different (wrong) room
