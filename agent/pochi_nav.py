@@ -40,6 +40,14 @@ def _prims():
         "U": up * 6,                # levitate float (limited, needs footholds)
         "UL": upl * 6,
         "UR": upr * 6,
+        # BLOCK-BREAKING: Pochi attacks (B) a blocking breakable block, then moves
+        # into the opened space. Static grids mark these as solid walls, so without
+        # this whole rooms read as impassable (this is what made the gloves pocket
+        # look like an unescapable trap). No-op against permanent walls.
+        "BL": [B | LEFT] * 6 + [LEFT] * 16,
+        "BR": [B | RIGHT] * 6 + [RIGHT] * 16,
+        "BU": [B | UP] * 8 + up * 4,
+        "BD": [B | DOWN] * 6 + [DOWN] * 12,
     }
 
 
