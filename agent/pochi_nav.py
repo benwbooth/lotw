@@ -210,6 +210,38 @@ def bfs(c, target, rmxy=None, max_nodes=4000, log=None):
     return cell(c) == target
 
 
+def cross_bfs(c, hint, nxt, entry_ok=None, targets=None, log=None):
+    """Deterministic, entry-coupled room crossing — the fix for the recurring
+    'lands Pochi in a stuck cell' problem. BFS (reliable, no RL variance) to each
+    candidate exit cell, push across, and accept the crossing ONLY if `entry_ok`
+    holds in the next room (e.g. the goal is reachable from where we land). Tries
+    exit cells nearest-first; snapshots make the retries cheap. Returns True on a
+    good crossing (Pochi in `nxt` with a navigable entry)."""
+    import room_nav
+    cur = room(c)
+    g = room_nav.load(*cur)
+    push = {"right": RIGHT, "left": LEFT, "down": DOWN, "up": A | UP}[hint]
+    if targets is None:
+        if hint in ("up", "down"):
+            edge = 0 if hint == "up" else 11
+            interior = 1 if hint == "up" else 10
+            targets = [(cc, interior) for cc in range(64) if (g[edge][cc] & 0x3F) < 48]
+        else:
+            side = 0 if hint == "left" else 63
+            interior = 2 if hint == "left" else 61
+            targets = [(interior, rr) for rr in range(12) if (g[rr][side] & 0x3F) < 48]
+    here = cell(c)
+    for tgt in sorted(targets, key=lambda t: abs(t[0] - here[0]) + abs(t[1] - here[1])):
+        m = c.mark()
+        if bfs(c, tgt, rmxy=cur):
+            c.macro(push, lambda c_: room(c_) != cur, 80)
+            if room(c) == nxt and (entry_ok is None or entry_ok(c)):
+                if log: log(f"  cross {cur}->{nxt} via exit {tgt}, entry {cell(c)}")
+                return True
+        c.rewind(m)
+    return False
+
+
 def cross(c, hint, nxt, targets=None, guard=None, log=None):
     """Cross to adjacent room `nxt` (direction `hint`): empirically navigate to a
     cell just inside the exit edge, then push across. `targets` overrides the
