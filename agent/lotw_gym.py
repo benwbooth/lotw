@@ -176,6 +176,7 @@ class LotwEnv(gym.Env):
             self._prev_mag = self._env.ram()[0x59]
             self._prev_hdir = 0
             self._start_screen = (p["map_screen_x"], p["map_screen_y"])
+            self._ride_hi = p["player_y"]
         if self.reward_mode == "goto":
             # Scout a goal that is reachable BY CONSTRUCTION: run a random
             # rollout (movement-biased, actions held in bursts so it actually
@@ -316,6 +317,23 @@ class LotwEnv(gym.Env):
             if cur_cell not in self._seen_cells:
                 reward += 0.5
                 self._seen_cells.add(cur_cell)
+            # Enemy-mount incentive: reward standing ON an enemy (Pochi is
+            # contact-immune and rides enemies as platforms). This is the direct
+            # precursor to the ride-up-and-over that gets past the walled col; a
+            # bonus for climbing while mounted rewards the ride itself.
+            ram = self._env.ram()
+            px_t, py = state["player_x_tile"], state["player_y"]
+            for slot in range(12):
+                o = 0x400 + slot * 16
+                if ram[o + 1] == 0 or ram[o] == 0xE9:      # inactive or a chest
+                    continue
+                ex_t, ey = ram[o + 0xD], ram[o + 0xE]
+                if abs(px_t - ex_t) <= 1 and 0 <= (ey - py) <= 18:   # Pochi just above it
+                    reward += 0.5
+                    if py < getattr(self, "_ride_hi", 999):          # riding to a new height
+                        self._ride_hi = py
+                        reward += 1.0
+                    break
             if state["map_screen_x"] < sx:                 # crossed LEFT out of the trap room
                 reward = 20.0
                 done = True
