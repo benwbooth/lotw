@@ -152,12 +152,28 @@ class LotwEnv(gym.Env):
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         cp = (options or {}).get("checkpoint", self.checkpoint)
-        self._env.reset_replay(cp)
+        # O(1) reset via save-state cache: the first reset per checkpoint replays
+        # the prefix once and snapshots it; every later reset restores in place
+        # (a 14k-frame replay per episode would otherwise dominate training time).
+        if not hasattr(self, "_cp_snaps"):
+            self._cp_snaps = {}
+        snap = self._cp_snaps.get(cp)
+        if snap is not None:
+            self._env.load_state(snap)
+        else:
+            self._env.reset_replay(cp)
+            self._cp_snaps[cp] = self._env.save_state()
         self._steps = 0
         self._prev = self._env.state()
         # Seed coverage with the start location so it earns no reward.
         self._seen_screens = {screen_of(self._prev)}
         self._seen_cells = {cell_of(self._prev)}
+        if self.reward_mode == "escape":
+            p = self._prev
+            self._prev_worldx = p["map_screen_x"] * 1024 + (p["player_x_tile"] * 16 + p["player_x_fine"])
+            self._prev_mag = self._env.ram()[0x59]
+            self._prev_hdir = 0
+            self._start_screen = (p["map_screen_x"], p["map_screen_y"])
         if self.reward_mode == "goto":
             # Scout a goal that is reachable BY CONSTRUCTION: run a random
             # rollout (movement-biased, actions held in bursts so it actually
@@ -281,6 +297,25 @@ class LotwEnv(gym.Env):
             self._seen_cells.add(cell)  #   by exploring, so noop < move < explore
             if left_gameplay:
                 reward = -1.0           # dying is a setback, not progress
+        elif self.reward_mode == "escape":
+            # Escape a trap room by crossing LEFT to the adjacent room. Dense
+            # reward for leftward world-x progress + big payout on crossing left;
+            # penalize dropping DOWN (back toward the pocket) or dying. This is
+            # the reward that can learn dynamic enemy-riding (search can't).
+            sx, sy = self._start_screen
+            worldx = state["map_screen_x"] * 1024 + (state["player_x_tile"] * 16 + state["player_x_fine"])
+            reward = (self._prev_worldx - worldx) / 16.0   # moving left = positive
+            self._prev_worldx = worldx
+            reward -= self._effort_penalty(a)
+            if state["map_screen_x"] < sx:                 # crossed LEFT out of the trap room
+                reward = 20.0
+                done = True
+            elif (state["map_screen_x"], state["map_screen_y"]) != (sx, sy) and not left_gameplay:
+                reward = -5.0                              # dropped/moved into a different (wrong) room
+                done = True
+            if left_gameplay or surfaced:
+                reward = -8.0
+            left_gameplay = left_gameplay or surfaced
         elif self.reward_mode == "goto":
             # Goal-conditioned navigation: dense progress toward the scouted
             # goal, big bonus on arrival. This trains the "go to (x,y)" skill

@@ -1,0 +1,1674 @@
+# (3,0) trapped state for escape training; cell=(61, 10)
+frame 300
+frame 12 start
+frame 108
+frame 16 up
+frame 52 right
+frame 3 A
+frame 240
+frame 17 down
+frame 90
+frame 543 left
+frame 33 down
+frame 60
+frame 140 down
+frame 80 right
+frame 20
+frame 20 left
+frame 18 down
+frame 20 left
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 18 down
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 18 down left
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 54 down
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 60 right
+frame 18 down
+frame 120 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 18 down
+frame 60 right
+frame 18 down
+frame 40 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 18 down right
+frame 60 right
+frame 18 down
+frame 60 right
+frame 18 down
+frame 20 right
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 18 down right
+frame 60 right
+frame 18 down
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 18 down left
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 22 right
+frame 18 down
+frame 60 right
+frame 18 down
+frame 60 right
+frame 18 down
+frame 60 right
+frame 18 down
+frame 40 right
+frame 18 down
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 60 right
+frame 18 down
+frame 60 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 22 right
+frame 60 left
+frame 48 down
+frame 8 left
+frame 4 B left
+frame 12
+frame 12 B left
+frame 4 right
+frame 12 B left
+frame 12 B
+frame 12 down left
+frame 4 B left
+frame 4
+frame 8 B left
+frame 8
+frame 4 B
+frame 16 down
+frame 16 left
+frame 12 right
+frame 12 down
+frame 8 left
+frame 12 B left
+frame 12 left
+frame 8 B right
+frame 8
+frame 4 down left
+frame 12 left
+frame 4
+frame 8 down right
+frame 12 B
+frame 8 right
+frame 4 left
+frame 4 down right
+frame 12
+frame 12 down left
+frame 4 B right
+frame 8 right
+frame 12 B right
+frame 8
+frame 8 left
+frame 1 down
+frame 20 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 18
+frame 18 down
+frame 20 left
+frame 18 down
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 18 down
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 18 down right
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 18 down
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 22 left
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 62 left
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 36 down
+frame 60 right
+frame 20 left
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 20 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 22 left
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 18 down
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 22 left
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 18 down
+frame 40 right
+frame 18 down
+frame 60 right
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 20 right
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 18 down
+frame 20 right
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 20 right
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 18 down left
+frame 18 down
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 20 right
+frame 20 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 22 right
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 18 down left
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 22 right
+frame 4 down
+frame 4 A up right
+frame 4
+frame 8 A up left
+frame 8 B
+frame 8 A up
+frame 4 down
+frame 4 A up
+frame 8 right
+frame 8 down
+frame 8 B
+frame 8 B left
+frame 4
+frame 8 B left
+frame 8 down
+frame 8 A up
+frame 4 right
+frame 8 A up right
+frame 8 right
+frame 12 down
+frame 4 A up
+frame 4
+frame 4 left
+frame 8 A up left
+frame 12 right
+frame 8 A up right
+frame 8 right
+frame 4 left
+frame 12 A up
+frame 12 left
+frame 4 A up right
+frame 8 down right
+frame 24 right
+frame 8 A up
+frame 8 right
+frame 8 down
+frame 4 right
+frame 12 A up left
+frame 8
+frame 12 right
+frame 12 left
+frame 8 A up left
+frame 12 down
+frame 4
+frame 4 down right
+frame 8 A up left
+frame 12
+frame 12 down right
+frame 8
+frame 4 right
+frame 8 down right
+frame 16 right
+frame 8 A up right
+frame 12 left
+frame 16 A up right
+frame 12 A up
+frame 8 right
+frame 12 A up
+frame 12 down right
+frame 4 A up
+frame 12 down
+frame 8 A up left
+frame 12
+frame 8 down
+frame 8 A up right
+frame 4
+frame 8 down right
+frame 4
+frame 12 right
+frame 4 A up left
+frame 4 A up right
+frame 16 left
+frame 12 A up
+frame 8 down right
+frame 4 right
+frame 8 down
+frame 12
+frame 28 down
+frame 4 down right
+frame 16 down
+frame 8
+frame 8 right
+frame 12 left
+frame 12 A up
+frame 4 right
+frame 12 down right
+frame 8 A up right
+frame 16 right
+frame 12 A up right
+frame 12 down right
+frame 12
+frame 8 A up
+frame 8 right
+frame 4 down right
+frame 8 down
+frame 4
+frame 8 down right
+frame 12
+frame 8 A up
+frame 8 A up right
+frame 8 left
+frame 8 A up left
+frame 4
+frame 12 down right
+frame 12 A up right
+frame 12 right
+frame 16 A up
+frame 8 down
+frame 12 A up right
+frame 12 right
+frame 4 A up left
+frame 4 right
+frame 4 A up
+frame 28 right
+frame 4 down
+frame 8 right
+frame 4 left
+frame 28 right
+frame 4 left
+frame 39 right
+frame 4
+frame 8 right
+frame 8 A right
+frame 4 left
+frame 8 right
+frame 4 left
+frame 4
+frame 8 right
+frame 4
+frame 4 left
+frame 4 A left
+frame 4 right
+frame 4 A right
+frame 4 down
+frame 4 A up right
+frame 8 right
+frame 4 left
+frame 12 right
+frame 4
+frame 4 right
+frame 4 A right
+frame 8 right
+frame 4 down
+frame 4 right
+frame 4 down
+frame 16 right
+frame 4 A right
+frame 16 right
+frame 4 down
+frame 8 right
+frame 4 A right
+frame 4
+frame 4 right
+frame 4 down
+frame 4 right
+frame 4 A right
+frame 4 down
+frame 4 right
+frame 4 down
+frame 8 right
+frame 4
+frame 8 right
+frame 4 A right
+frame 28 right
+frame 4 A left
+frame 16 right
+frame 4 left
+frame 4 right
+frame 4 down
+frame 4 right
+frame 8 A right
+frame 32 right
+frame 4 A right
+frame 4 right
+frame 4 down
+frame 12 right
+frame 4
+frame 8 right
+frame 4 left
+frame 24 right
+frame 4 A right
+frame 8 right
+frame 4 down
+frame 4 right
+frame 8
+frame 4 right
+frame 4 left
+frame 4 right
+frame 4 left
+frame 4 A right
+frame 4 down
+frame 4
+frame 4 A right
+frame 4 right
+frame 4 left
+frame 4
+frame 4 left
+frame 4 right
+frame 4 left
+frame 4 down
+frame 12 right
+frame 4 left
+frame 4
+frame 4 A left
+frame 4 right
+frame 4 down
+frame 4 A right
+frame 4 right
+frame 4 A right
+frame 4 down
+frame 4 A left
+frame 8 right
+frame 4 A right
+frame 4 right
+frame 4 down
+frame 8 A right
+frame 4 down
+frame 4 A right
+frame 8 right
+frame 4 left
+frame 8 right
+frame 4
+frame 20 right
+frame 4 A up
+frame 4
+frame 16 right
+frame 4 down
+frame 16 right
+frame 4
+frame 4 right
+frame 8 left
+frame 4 right
+frame 4
+frame 4 left
+frame 8
+frame 4 right
+frame 8 left
+frame 4 A left
+frame 4 right
+frame 4 A left
+frame 12 right
+frame 8 left
+frame 4 A right
+frame 8 right
+frame 4 down
+frame 8 right
+frame 4 down
+frame 4
+frame 8 right
+frame 4 A left
+frame 4 right
+frame 4 A left
+frame 4 down
+frame 4
+frame 4 down
+frame 4 right
+frame 4 A right
+frame 4 left
+frame 4 right
+frame 17 down left
+frame 4 A right
+frame 8 right
+frame 4 A right
+frame 28 right
+frame 4 A right
+frame 8 right
+frame 4 A right
+frame 4 down
+frame 4 right
+frame 4 A right
+frame 4 right
+frame 4 A right
+frame 24 right
+frame 4 left
+frame 12 A right
+frame 16 right
+frame 4 A right
+frame 4 right
+frame 4 A right
+frame 36 right
+frame 4 A left
+frame 4 left
+frame 4 down
+frame 8 right
+frame 4 down
+frame 4 right
+frame 4 down
+frame 12 right
+frame 4 A right
+frame 60 right
+frame 16 A right
+frame 8 right
+frame 4 A right
+frame 8 right
+frame 4 A right
+frame 24 right
+frame 4 A right
+frame 16 right
+frame 4 A right
+frame 48 right
+frame 8 A right
+frame 32 right
+frame 4
+frame 8 right
+frame 4 left
+frame 8
+frame 4 left
+frame 8
+frame 4 down
+frame 4
+frame 4 right
+frame 4 down
+frame 8
+frame 4 A left
+frame 4 down
+frame 4
+frame 12 right
+frame 28 down
+frame 4 right
+frame 4
+frame 4 down
+frame 64 right
+frame 4 down
+frame 12 right
+frame 4 A right
+frame 8 right
+frame 4
+frame 44 right
+frame 4 down
+frame 12 right
+frame 4
+frame 8 left
+frame 8 right
+frame 4 left
+frame 8 right
+frame 8 A right
+frame 4 down
+frame 28 right
+frame 4 left
+frame 8 right
+frame 8 down
+frame 12 right
+frame 4 A up
+frame 4 down
+frame 4 right
+frame 4 down
+frame 44 right
+frame 4 down
+frame 12 right
+frame 8 down
+frame 16 right
+frame 8 down
+frame 4 right
+frame 8 down
+frame 4 right
+frame 4 down
+frame 4 left
+frame 12 right
+frame 4 down
+frame 4 right
+frame 4 down
+frame 4 A left
+frame 4 A right
+frame 12 right
+frame 4 down
+frame 4 left
+frame 8 right
+frame 8
+frame 36 right
+frame 4 down
+frame 4 A right
+frame 4 down
+frame 16 right
+frame 4 down
+frame 12 right
+frame 4 down
+frame 4 right
+frame 4 A right
+frame 4 right
+frame 4 A right
+frame 24 right
+frame 4 A right
+frame 40 right
+frame 4
+frame 28 right
+frame 4 left
+frame 4 right
+frame 4 A right
+frame 4 right
+frame 4 down
+frame 4 left
+frame 4 down
+frame 4
+frame 28 right
+frame 4 A right
+frame 60 right
+frame 4
+frame 4 right
+frame 4
+frame 12 right
+frame 4 down
+frame 24 right
+frame 4 A right
+frame 44 right
+frame 4 down
+frame 4 right
+frame 4 left
+frame 8 right
+frame 4 A right
+frame 8 right
+frame 4 down
+frame 48 right
+frame 4 down
+frame 8 right
+frame 4 down
+frame 16 right
+frame 4 down
+frame 8 right
+frame 4 A right
+frame 4 right
+frame 4 down
+frame 16 right
+frame 4 down
+frame 8 right
+frame 4 down
+frame 28 right
+frame 4 A right
+frame 4 right
+frame 4 down
+frame 16 right
+frame 4 down
+frame 4 right
+frame 4 A right
+frame 12 right
+frame 4 down
+frame 16 right
+frame 4 down
+frame 8 left
+frame 32 right
+frame 4 down
+frame 4 right
+frame 4 left
+frame 28 right
+frame 4 A right
+frame 16 right
+frame 4
+frame 8 right
+frame 4
+frame 4 right
+frame 4
+frame 4 right
+frame 4
+frame 4 down
+frame 4 left
+frame 4 right
+frame 4 A right
+frame 4
+frame 4 down
+frame 4 right
+frame 4 left
+frame 12
+frame 12 right
+frame 4 A right
+frame 20 right
+frame 4 down
+frame 4 right
+frame 4 A right
+frame 12 right
+frame 12 down
+frame 8 right
+frame 4
+frame 4 down
+frame 4 right
+frame 8 down
+frame 32 right
+frame 4 A up
+frame 4 A right
+frame 24 right
+frame 4 A right
+frame 4 right
+frame 4
+frame 4 right
+frame 4 left
+frame 8
+frame 4 right
+frame 4 A left
+frame 4 right
+frame 4
+frame 4 down
+frame 4 right
+frame 4
+frame 24 right
+frame 4 A right
+frame 32 right
+frame 4 down
+frame 4 right
+frame 4
+frame 4 down
+frame 12 right
+frame 12 A right
+frame 24 right
+frame 4 down
+frame 8 right
+frame 4
+frame 4 left
+frame 4
+frame 4 A left
+frame 4 right
+frame 8 down
+frame 12 right
+frame 4
+frame 4 A left
+frame 4
+frame 4 A left
+frame 4 left
+frame 8
+frame 4 down
+frame 4 right
+frame 8
+frame 4 down
+frame 36
+frame 4 A left
+frame 4 down
+frame 4 right
+frame 4 A left
+frame 4 down
+frame 4 right
+frame 4 down
+frame 4
+frame 4 right
+frame 8
+frame 4 left
+frame 8
+frame 4 left
+frame 4 right
+frame 4 left
+frame 4
+frame 4 A left
+frame 4 down
+frame 4 right
+frame 12
+frame 8 right
+frame 4 A right
+frame 8 right
+frame 4 A right
+frame 36 right
+frame 4
+frame 4 right
+frame 12
+frame 8 right
+frame 4 A left
+frame 32
+frame 4 A left
+frame 4
+frame 4 down
+frame 8
+frame 4 right
+frame 4
+frame 4 down
+frame 4 A left
+frame 4
+frame 8 right
+frame 4 A left
+frame 8
+frame 4 down
+frame 8
+frame 4 down
+frame 8
+frame 4 right
+frame 4
+frame 4 A left
+frame 4
+frame 4 right
+frame 4 down
+frame 24
+frame 4 A left
+frame 4 down
+frame 8
+frame 4 right
+frame 4
+frame 4 A right
+frame 24 right
+frame 4 A right
+frame 4
+frame 4 right
+frame 4 down
+frame 4 A right
+frame 12 right
+frame 4 A right
+frame 16 right
+frame 4
+frame 4 right
+frame 8
+frame 4 A right
+frame 20
+frame 4 down
+frame 8
+frame 4 right
+frame 4
+frame 4 down
+frame 4 A up
+frame 4
+frame 4 right
+frame 4 down
+frame 4
+frame 4 down
+frame 16
+frame 4 down
+frame 8
+frame 4 left
+frame 4 A left
+frame 12
+frame 4 A up
+frame 4
+frame 4 A right
+frame 4 down
+frame 20
+frame 4 A left
+frame 8
+frame 4 left
+frame 4
+frame 4 A left
+frame 4 right
+frame 4 left
+frame 4 right
+frame 4 A up
+frame 8 right
+frame 4 down
+frame 4
+frame 24 right
+frame 4
+frame 4 A up
+frame 4
+frame 4 A left
+frame 4 right
+frame 16
+frame 4 down
+frame 4 right
+frame 4
+frame 8 right
+frame 4 A right
+frame 8
+frame 8 right
+frame 4
+frame 24 right
+frame 4 A right
+frame 8 right
+frame 4 A right
+frame 4 down
+frame 4
+frame 4 right
+frame 4 down
+frame 4 right
+frame 4 A right
+frame 8 right
+frame 20 A right
+frame 4 right
+frame 8 A right
+frame 4 right
+frame 4 A right
+frame 12 right
+frame 4 A right
+frame 4 down
+frame 4 left
+frame 20 down
+frame 8 right
+frame 8 A right
+frame 48 right
+frame 4 down
+frame 8 right
+frame 4 down
+frame 12 right
+frame 4 A right
+frame 44 right
+frame 4 A right
+frame 20 right
+frame 4 down
+frame 132 right
+frame 4
+frame 8 right
+frame 4 A right
+frame 4 right
+frame 4 down
+frame 36 right
+frame 4 left
+frame 4 right
+frame 4 down
+frame 28 right
+frame 4 A right
+frame 80 right
+frame 8
+frame 32 right
+frame 4
+frame 4 left
+frame 40 right
+frame 12
+frame 20 right
+frame 4 down
+frame 12 right
+frame 4
+frame 8 right
+frame 8
+frame 32 right
+frame 4 left
+frame 4 down
+frame 4 right
+frame 4 left
+frame 8
+frame 4 right
+frame 4
+frame 4 right
+frame 12
+frame 24 right
+frame 4 A right
+frame 8 right
+frame 4 down
+frame 32 right
+frame 4 A right
+frame 48 right
+frame 4 down
+frame 4 right
+frame 4 down
+frame 24 right
+frame 16 A right
+frame 20 right
+frame 4 A right
+frame 44 right
+frame 4 A right
+frame 40 right
+frame 8 down
+frame 20 right
+frame 4
+frame 4 right
+frame 4 A right
+frame 36 right
+frame 4 A right
+frame 12 right
+frame 4 A right
+frame 32 right
+frame 4 down
+frame 4 right
+frame 4
+frame 4 right
+frame 4 down
+frame 28 right
+frame 4
+frame 80 right
+frame 4 down
+frame 184 right
+frame 4 A right
+frame 96 right
+frame 4 left
+frame 24 right
+frame 4 down
+frame 12 right
+frame 4 down
+frame 32 right
+frame 4 down
+frame 4 A left
+frame 8 right
+frame 4
+frame 4 left
+frame 20 right
+frame 4 down
+frame 8 right
+frame 4
+frame 8 right
+frame 4 left
+frame 16 right
+frame 8 left
+frame 8 A up
+frame 4 right
+frame 8 left
+frame 12
+frame 4 down
+frame 4 left
+frame 4 down
+frame 4 left
+frame 4 A up
+frame 16 down
+frame 4 left
+frame 4 down
+frame 8 right
+frame 68 down
+frame 18 down left
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 20
+frame 18 down
+frame 20 left
+frame 18 down
+frame 20 left
+frame 18 down
+frame 80 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 42 left
+frame 18 down
+frame 60 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 22 left
+frame 20 right
+frame 18
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 18 down
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 18 down
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 2 A up
+frame 2
+frame 18 down right
+frame 20 right
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 2 A up left
+frame 2 left
+frame 18 down
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 2 A up right
+frame 2 right
+frame 18 down
+frame 40 right
+frame 18 down
+frame 60 right
+frame 18 down
+frame 16 right
+frame 8
+frame 4 right
+frame 4 A right
+frame 4 right
+frame 4 left
+frame 8 right
+frame 4 B
+frame 4 A right
+frame 8 A up
+frame 4 left
+frame 4 right
+frame 8 A up
+frame 8 right
+frame 4 A up
+frame 12 left
+frame 8 A up
+frame 4 A right
+frame 4
+frame 4 A up
+frame 12
+frame 4 right
+frame 4
+frame 4 left
+frame 4 A up
+frame 4 right
+frame 8 A left
+frame 4 right
+frame 4
+frame 4 right
+frame 8 left
+frame 4 A up
+frame 8 right
+frame 4 A left
+frame 8 right
+frame 4 left
+frame 4 right
+frame 4 left
+frame 4 right
+frame 4 A right
+frame 12 right
+frame 4 A left
+frame 4 A right
+frame 12 right
+frame 4
+frame 4 A right
+frame 4 A left
+frame 4 A right
+frame 4 A left
+frame 8 right
+frame 4 down
+frame 8 right
+frame 4
+frame 4 right
+frame 4
+frame 4 down
+frame 4 A left
+frame 12 right
+frame 12
+frame 8 down
+frame 4 right
+frame 4 A up
+frame 8 right
+frame 4
+frame 64 right
+frame 4 A left
+frame 4 right
+frame 4 up
+frame 8 right
+frame 4 down
+frame 20 right
+frame 4 A left
+frame 20 right
+frame 4 down
+frame 12 right
+frame 8 A left
+frame 44 right
+frame 4 A up
+frame 4
+frame 4 right
+frame 4 A up
+frame 4 left
+frame 4
+frame 8 A up
+frame 4
+frame 8 right
+frame 4 down
+frame 8 A up
+frame 4
+frame 8 A up
+frame 4 left
+frame 4 A up

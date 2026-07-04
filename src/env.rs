@@ -123,6 +123,7 @@ impl Env {
     /// boundary. `done`/`frame` are left as-is (caller owns bookkeeping).
     pub fn load_state(&mut self, snap: &EngineSnapshot) {
         self.runner.engine_mut().restore(snap);
+        self.done = false; // a snapshot is a live state; clear any prior game-over
     }
 
     /// Frames advanced since the last (re)boot.
