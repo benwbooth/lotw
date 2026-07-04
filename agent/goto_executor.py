@@ -37,6 +37,11 @@ class GotoExecutor:
         self.agent.load_state_dict(ck["model"])
         self.agent.eval()
         self.rng = np.random.default_rng(seed)
+        # Per-executor torch generator so action sampling is DETERMINISTIC per seed
+        # (Categorical.sample() used torch's global rng, making route_to_room
+        # non-reproducible — different landing every run, so retries couldn't be
+        # replayed). With this, seed N always yields the same route.
+        self._gen = torch.Generator(device=self.device).manual_seed(int(seed) + 1)
         self.frames: collections.deque = collections.deque(maxlen=4)
 
     # ---- observation pipeline (must match train_ppo.make_env) ----
@@ -89,7 +94,7 @@ class GotoExecutor:
             if self.no_attack and self._attack_idx:
                 logits[:, self._attack_idx] = -1e9      # never fire magic while navigating
             a = (logits.argmax(-1).item() if self.greedy
-                 else torch.distributions.Categorical(logits=logits).sample().item())
+                 else torch.multinomial(torch.softmax(logits, dim=-1), 1, generator=self._gen).item())
             c.do(ACTIONS[a], frame_skip)
             if guard is not None and guard(c):
                 return False
