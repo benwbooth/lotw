@@ -49,6 +49,7 @@ macro_rules! array_field {
     };
 }
 
+#[derive(Clone)]
 #[repr(C)]
 pub struct GameState {
     /// Audio duty/volume work byte for the duty/instrument command (`$00`).
