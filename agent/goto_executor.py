@@ -22,10 +22,15 @@ ROOM_W, ROOM_H = 1024, 192
 
 class GotoExecutor:
     def __init__(self, checkpoint: str = "agent/runs/ppo_goto2.pt", seed: int = 0,
-                 device: str | None = None, greedy: bool = False):
+                 device: str | None = None, greedy: bool = False, no_attack: bool = False):
         # greedy=True picks argmax action (deterministic, less spurious jitter/
         # jumping); False samples the policy (more exploratory/robust in search).
+        # no_attack=True masks any B (attack) action out of the policy — the
+        # policy stays stochastic (robust) but never fires magic during nav.
         self.greedy = greedy
+        # ACTIONS indices whose button mask includes B (bit 2) — masked when no_attack.
+        self._attack_idx = [i for i, a in enumerate(ACTIONS) if isinstance(a, int) and (a & 2)]
+        self.no_attack = no_attack
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         ck = torch.load(checkpoint, map_location="cpu", weights_only=False)
         self.agent = Agent(len(ACTIONS), in_ch=6).to(self.device)
@@ -81,6 +86,8 @@ class GotoExecutor:
             o = torch.tensor(self._obs(c, goal), dtype=torch.float32).unsqueeze(0).to(self.device)
             with torch.no_grad():
                 logits = self.agent.actor(self.agent.features(o))
+            if self.no_attack and self._attack_idx:
+                logits[:, self._attack_idx] = -1e9      # never fire magic while navigating
             a = (logits.argmax(-1).item() if self.greedy
                  else torch.distributions.Categorical(logits=logits).sample().item())
             c.do(ACTIONS[a], frame_skip)
