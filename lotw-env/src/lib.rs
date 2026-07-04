@@ -13,10 +13,18 @@
 //! agent's observation. Save-states are replay-based: a checkpoint is an input
 //! prefix and `reset_replay` reboots + fast-forwards (see `lotw::env`).
 
+use lotw::EngineSnapshot;
 use lotw::env::{Env, FRAME_BYTES, FRAME_H, FRAME_W};
 use pyo3::exceptions::PyRuntimeError;
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyDict};
+
+/// An opaque fast save-state (emulated machine state at a frame boundary).
+/// Produced by `Lotw.save_state()`, consumed by `Lotw.load_state(...)`.
+#[pyclass(name = "Snapshot", unsendable)]
+struct PySnapshot {
+    inner: EngineSnapshot,
+}
 
 /// A booted game you drive one frame at a time. Controller byte = hardware order
 /// (bit0=A bit1=B bit2=Select bit3=Start bit4=Up bit5=Down bit6=Left bit7=Right).
@@ -86,6 +94,18 @@ impl PyEnv {
         Ok(d)
     }
 
+    /// Snapshot the emulated machine state for O(1) restore (no input replay).
+    /// Returns a `Snapshot` handle; pass it to `load_state`. Use for fast
+    /// search/backtracking instead of `reset_replay`.
+    fn save_state(&self) -> PySnapshot {
+        PySnapshot { inner: self.inner.save_state() }
+    }
+
+    /// Restore a `Snapshot` taken by `save_state` — a cheap checkpoint load.
+    fn load_state(&mut self, snap: &PySnapshot) {
+        self.inner.load_state(&snap.inner);
+    }
+
     #[getter]
     fn frame_count(&self) -> usize {
         self.inner.frame_count()
@@ -100,6 +120,7 @@ impl PyEnv {
 #[pymodule]
 fn lotw_env(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyEnv>()?;
+    m.add_class::<PySnapshot>()?;
     m.add("FRAME_W", FRAME_W)?;
     m.add("FRAME_H", FRAME_H)?;
     m.add("FRAME_BYTES", FRAME_BYTES)?;

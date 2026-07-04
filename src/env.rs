@@ -17,7 +17,7 @@
 //! (This is the raw button order; the game reverses it internally into
 //! [`GameState::buttons`] — don't confuse the two.)
 
-use crate::{Engine, GameState, PPU_H, PPU_W, frame::FrameRunner, game};
+use crate::{Engine, EngineSnapshot, GameState, PPU_H, PPU_W, frame::FrameRunner, game};
 
 /// Rendered frame dimensions (the NES screen) and RGB24 byte length.
 pub const FRAME_W: usize = PPU_W;
@@ -109,6 +109,20 @@ impl Env {
     /// writing reward / success predicates. Also privileged.
     pub fn state(&self) -> &GameState {
         &self.runner.engine().state
+    }
+
+    /// Snapshot the emulated state for fast restore (no input replay). Valid to
+    /// restore into this same env at a later frame boundary — the cheap
+    /// alternative to `reset_replay` for search/backtracking.
+    pub fn save_state(&self) -> EngineSnapshot {
+        self.runner.engine().snapshot()
+    }
+
+    /// Restore a snapshot taken by [`save_state`]. Overwrites the emulated state
+    /// in place, keeping the (suspended) coroutine parked at the current frame
+    /// boundary. `done`/`frame` are left as-is (caller owns bookkeeping).
+    pub fn load_state(&mut self, snap: &EngineSnapshot) {
+        self.runner.engine_mut().restore(snap);
     }
 
     /// Frames advanced since the last (re)boot.

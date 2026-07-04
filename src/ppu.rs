@@ -193,6 +193,7 @@ const TILESHEET_TILES: i32 = 256;
 /// Software model of the NES PPU plus the cartridge mapper/controller state
 /// needed to render a frame. All fields mirror real PPU registers/memory so the
 /// CPU-side engine can poke them exactly as the original code does.
+#[derive(Clone)]
 pub struct Ppu {
     /// On-board nametable VRAM: two physical 1KB nametables.
     pub vram: [u8; VRAM_SIZE],

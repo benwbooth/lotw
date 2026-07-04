@@ -39,6 +39,10 @@ class Composer:
         self.env = lotw_env.Lotw(rom)
         self.log = bytearray(prefix)
         self.env.reset_replay(bytes(self.log))
+        # Fast checkpoints: map log-length -> emulator save-state. Makes
+        # mark()/rewind() O(1) instead of replaying the whole prefix — the
+        # search pipeline (probe/sample/explore) rewinds constantly.
+        self._snaps: dict = {}
 
     # ---- observation ----
     def state(self) -> dict:
@@ -53,13 +57,26 @@ class Composer:
 
     # ---- log management ----
     def mark(self) -> int:
-        """Checkpoint the current log length (segment start)."""
-        return len(self.log)
+        """Checkpoint the current log length (segment start), caching an emulator
+        save-state so a later rewind here is O(1)."""
+        pos = len(self.log)
+        if pos not in self._snaps:
+            self._snaps[pos] = self.env.save_state()
+        return pos
 
     def rewind(self, mark: int):
-        """Drop everything after `mark` and replay back to it."""
+        """Drop everything after `mark` and restore the emulator to it — from the
+        cached save-state (O(1)) when available, else by replaying the log."""
         del self.log[mark:]
-        self.env.reset_replay(bytes(self.log))
+        snap = self._snaps.get(mark)
+        if snap is not None:
+            self.env.load_state(snap)
+        else:
+            self.env.reset_replay(bytes(self.log))
+        # invalidate any cached checkpoints past the rewind point
+        if self._snaps:
+            for k in [k for k in self._snaps if k > mark]:
+                del self._snaps[k]
 
     def save(self, path: str, header: str = ""):
         names = [("A", A), ("B", B), ("select", SELECT), ("start", START),

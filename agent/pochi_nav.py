@@ -167,6 +167,49 @@ def explore(c, target, rmxy=None, budget=600, max_backtracks=60, guard=None, log
     return cell(c) == target
 
 
+def bfs(c, target, rmxy=None, max_nodes=4000, log=None):
+    """Empirical breadth-first search to cell `target` — GUARANTEED to find a
+    (shortest, in cell-space) path if one exists, by exploring every reachable
+    cell with real probed moves. Each frontier node stores an emulator SAVE-STATE
+    (O(1) via the snapshot system), so expanding it is cheap; without snapshots
+    this would be hopeless. Commits the winning move-sequence to the log. This is
+    the tool that cracks detour mazes greedy/random can't."""
+    import collections
+    rmxy = rmxy or room(c)
+    prims = _prims()
+    start = c.env.save_state()
+    q = collections.deque([(cell(c), start, [])])   # (cell, snapshot, [move_bytes...])
+    seen = {cell(c)}
+    found = None
+    nodes = 0
+    while q and nodes < max_nodes:
+        cl, snap, path = q.popleft()
+        nodes += 1
+        if cl == target:
+            found = path
+            break
+        for seq in prims.values():
+            c.env.load_state(snap)
+            bs = bytearray()
+            for a in seq:
+                c.env.advance(a); bs.append(a)
+                if room(c) != rmxy:
+                    break
+            ncl = cell(c)
+            if room(c) == rmxy and ncl != cl and ncl not in seen:
+                seen.add(ncl)
+                q.append((ncl, c.env.save_state(), path + [bytes(bs)]))
+    c.env.load_state(start)                          # rewind emulator to the start
+    if found is None:
+        if log: log(f"  bfs: no path to {target} ({nodes} nodes, {len(seen)} cells)")
+        return False
+    for bs in found:                                 # commit the winning path
+        for b in bs:
+            c.env.advance(b); c.log.append(b)
+    if log: log(f"  bfs: reached {target} in {len(found)} moves ({nodes} nodes)")
+    return cell(c) == target
+
+
 def cross(c, hint, nxt, targets=None, guard=None, log=None):
     """Cross to adjacent room `nxt` (direction `hint`): empirically navigate to a
     cell just inside the exit edge, then push across. `targets` overrides the

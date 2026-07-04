@@ -117,7 +117,7 @@ impl Default for Noise {
 }
 
 /// The software APU: the four tone channels plus the cached status register.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct Apu {
     /// Pulse channel 1 (registers $4000-$4003).
     p1: Pulse,

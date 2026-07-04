@@ -139,6 +139,47 @@ pub struct Engine {
     apu_trace: Option<Box<dyn FnMut(i32, i32) + Send>>,
 }
 
+/// A cloneable snapshot of the engine's *emulated* state — everything the game
+/// mutates (RAM/game-state, PPU, APU, control-flow handoff, room-checkpoint
+/// stack) but NOT the host I/O hooks. Lets a caller save the machine at a frame
+/// boundary and restore it later without replaying inputs from power-on. Sound
+/// only across frame boundaries where the coroutine is suspended at the same
+/// gameplay `frame_wait` (which holds for in-room navigation search).
+#[derive(Clone)]
+pub struct EngineSnapshot {
+    state: GameState,
+    ppu: Ppu,
+    apu: Apu,
+    handoff: i32,
+    ckpt_stack: [[u8; 7]; 4],
+    ckpt_sp: usize,
+}
+
+impl Engine {
+    /// Capture the emulated state (cheap memcpy of the data fields).
+    pub fn snapshot(&self) -> EngineSnapshot {
+        EngineSnapshot {
+            state: self.state.clone(),
+            ppu: self.ppu.clone(),
+            apu: self.apu.clone(),
+            handoff: self.lotw_nonlocal_handoff,
+            ckpt_stack: self.room_ckpt_stack,
+            ckpt_sp: self.room_ckpt_sp,
+        }
+    }
+
+    /// Overwrite the emulated state from a snapshot, leaving the host hooks and
+    /// the (suspended) coroutine stack in place.
+    pub fn restore(&mut self, snap: &EngineSnapshot) {
+        self.state = snap.state.clone();
+        self.ppu = snap.ppu.clone();
+        self.apu = snap.apu.clone();
+        self.lotw_nonlocal_handoff = snap.handoff;
+        self.room_ckpt_stack = snap.ckpt_stack;
+        self.room_ckpt_sp = snap.ckpt_sp;
+    }
+}
+
 impl Default for Engine {
     /// Construct a fresh [`Engine`] via [`Engine::new`] (no ROM loaded yet).
     fn default() -> Self {

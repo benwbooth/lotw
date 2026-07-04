@@ -56,5 +56,5 @@ pub mod render;
 pub mod scripts;
 pub mod state;
 
-pub use engine::{Engine, PPU_H, PPU_W, RoutineContext};
+pub use engine::{Engine, EngineSnapshot, PPU_H, PPU_W, RoutineContext};
 pub use state::GameState;
