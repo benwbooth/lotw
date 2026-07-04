@@ -160,9 +160,11 @@ class LotwEnv(gym.Env):
         snap = self._cp_snaps.get(cp)
         if snap is not None:
             self._env.load_state(snap)
-        else:
+        elif hasattr(self._env, "save_state"):
             self._env.reset_replay(cp)
             self._cp_snaps[cp] = self._env.save_state()
+        else:
+            self._env.reset_replay(cp)  # old build without fast snapshots
         self._steps = 0
         self._prev = self._env.state()
         # Seed coverage with the start location so it earns no reward.
@@ -307,6 +309,13 @@ class LotwEnv(gym.Env):
             reward = (self._prev_worldx - worldx) / 16.0   # moving left = positive
             self._prev_worldx = worldx
             reward -= self._effort_penalty(a)
+            # Exploration bonus for NEW cells: the leftward-progress term saturates
+            # at the walled col ~12, so this is what pushes the policy to explore
+            # UP/around (the enemy-ride detour) instead of parking at the wall.
+            cur_cell = cell_of(state)
+            if cur_cell not in self._seen_cells:
+                reward += 0.5
+                self._seen_cells.add(cur_cell)
             if state["map_screen_x"] < sx:                 # crossed LEFT out of the trap room
                 reward = 20.0
                 done = True
