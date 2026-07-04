@@ -36,7 +36,8 @@ def _prims():
         "F": [NOP] * 18,            # coast (let gravity fall off a ledge)
         "DL": [DOWN | LEFT] * 18,
         "DR": [DOWN | RIGHT] * 18,
-        "U": up * 6,
+        "CU": [UP] * 18,            # climb UP a ladder (plain UP; no-op off a ladder)
+        "U": up * 6,                # levitate float (limited, needs footholds)
         "UL": upl * 6,
         "UR": upr * 6,
     }
@@ -108,6 +109,64 @@ def navigate(c, target, rmxy=None, budget=80, guard=None, log=None):
     return cell(c) == target
 
 
+def explore(c, target, rmxy=None, budget=600, max_backtracks=60, guard=None, log=None):
+    """Systematic empirical DFS to cell `target` — cracks DETOUR mazes that greedy
+    can't (dead-ends that require moving AWAY from the goal, e.g. climb a ladder up
+    and over). Probes real physics at each cell; visits goal-biased but BACKTRACKS
+    on dead-ends (rewinding the log to a branch point). Committed, executable moves.
+    Returns True on arrival. Costs a full-log replay per backtrack, so bounded."""
+    rmxy = rmxy or room(c)
+
+    def dist(cl):
+        return abs(cl[0] - target[0]) + abs(cl[1] - target[1])
+
+    visited = {cell(c)}
+    # DFS stack: each entry = (mark_before_this_cell_moves, remaining_candidate_moves)
+    stack = []
+    steps = 0
+    backtracks = 0
+    while steps < budget and backtracks <= max_backtracks:
+        cl = cell(c)
+        if cl == target:
+            return True
+        if guard is not None and guard(c):
+            return False
+        # candidate moves from here: real, in-room, land on an UNVISITED cell,
+        # ordered nearest-goal-first (goal-biased DFS)
+        cands = []
+        for nm, (ncl, nrm, bs) in probe(c, rmxy).items():
+            if nrm == rmxy and ncl != cl and ncl not in visited:
+                cands.append((dist(ncl), nm, ncl, bs))
+        cands.sort()
+        if cands:
+            stack.append((c.mark(), cands[1:]))   # remember the alternatives here
+            _, _, ncl, bs = cands[0]
+            visited.add(ncl)
+            for b in bs:
+                c.env.advance(b); c.log.append(b)
+            steps += 1
+            if log: log(f"  -> {ncl}")
+        else:
+            # dead-end: backtrack to the most recent cell with an untried alternative
+            while stack:
+                mk, alts = stack.pop()
+                # skip alternatives that got visited via another branch
+                alts = [a for a in alts if a[2] not in visited]
+                if alts:
+                    c.rewind(mk); backtracks += 1
+                    stack.append((mk, alts[1:]))
+                    _, _, ncl, bs = alts[0]
+                    visited.add(ncl)
+                    for b in bs:
+                        c.env.advance(b); c.log.append(b)
+                    steps += 1
+                    if log: log(f"  backtrack -> {ncl}")
+                    break
+            else:
+                break   # exhausted
+    return cell(c) == target
+
+
 def cross(c, hint, nxt, targets=None, guard=None, log=None):
     """Cross to adjacent room `nxt` (direction `hint`): empirically navigate to a
     cell just inside the exit edge, then push across. `targets` overrides the
@@ -134,7 +193,10 @@ def cross(c, hint, nxt, targets=None, guard=None, log=None):
         if room(c) == cur and abs(cell(c)[0] - tgt[0]) + abs(cell(c)[1] - tgt[1]) <= 2:
             c.macro(push, lambda c_: room(c_) != cur, 80)
             if room(c) == nxt:
-                return True
+                # entry-coupling: only accept a landing Pochi can actually move from
+                landed = cell(c)
+                if any(ncl != landed for ncl, _nr, _bs in probe(c, nxt).values()):
+                    return True
         c.rewind(m)
     return False
 
