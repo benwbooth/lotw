@@ -3,7 +3,7 @@
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-  outputs = { self, nixpkgs }:
+  outputs = inputs@{ self, nixpkgs }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" ];
       forAllSystems = f:
@@ -46,6 +46,12 @@
     {
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
+          FLAKE_INPUTS = builtins.concatStringsSep ":" (
+            map (input: input.outPath) (
+              builtins.attrValues (builtins.removeAttrs inputs [ "self" ])
+            )
+          );
+
           packages = with pkgs; [
             pkg-config
             (sdl3gitFor pkgs)
