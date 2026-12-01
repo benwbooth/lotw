@@ -154,7 +154,7 @@
           cargoDeps = pkgs.rustPlatform.importCargoLock { lockFile = ./Cargo.lock; };
           src = pkgs.lib.cleanSourceWith {
             src = ./.;
-            filter = path: type: !(pkgs.lib.hasInfix "/target" path) && baseNameOf path != "result";
+            filter = path: type: !(type == "directory" && baseNameOf path == "target") && baseNameOf path != "result";
           };
           persistentCargo = name: cargoArgs: ''
             runHook preBuild
