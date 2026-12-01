@@ -70,8 +70,14 @@ path = "src/bin/ppu_game_driver.rs"
 name = "ppu_anim"
 path = "src/bin/ppu_anim.rs"
 
+# Optimized for everyday use (devloop runs the app from this build): -O3,
+# no debug info, assertions or overflow checks; incremental.
 [profile.dev]
+opt-level = 3
+debug = false
+debug-assertions = false
 overflow-checks = false
+incremental = true
 
 [profile.test]
 overflow-checks = false
